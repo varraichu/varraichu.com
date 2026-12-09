@@ -1,0 +1,46 @@
+---
+import TearOffFlyer from '../components/TearOffFlyer.astro';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Qasim Anwar</title>
+    <meta name="description" content="Qasim Anwar — developer and designer from Lahore." />
+  </head>
+  <body>
+    <main class="placeholder">
+      <p>The rest of the homepage goes here. Scroll down ↓</p>
+    </main>
+    <TearOffFlyer />
+  </body>
+</html>
+
+<style is:global>
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  html,
+  body {
+    margin: 0;
+  }
+  body {
+    background: #f7f5f0;
+    -webkit-font-smoothing: antialiased;
+  }
+</style>
+
+<style>
+  .placeholder {
+    min-height: 80svh;
+    display: grid;
+    place-items: center;
+    background: #f7f5f0;
+    font: 400 14px/1.5 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: #171512;
+  }
+</style>

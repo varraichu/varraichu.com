@@ -1,0 +1,1011 @@
+---
+/**
+ * Site footer: a full-width sheet of paper with tear-off contact strips.
+ * Torn strips are shared by every visitor (see /api/flyer); when the last one
+ * goes, the footer restocks for everyone.
+ */
+import { STRIP_COUNT } from '../lib/flyer-store';
+
+const CONTACT = {
+  email: 'qasimanwarv5@gmail.com',
+  linkedin: 'https://www.linkedin.com/in/qasim-anwar/',
+  instagram: 'https://www.instagram.com/varraichu.png/',
+};
+
+// Seeded so server and client agree and the paper looks the same every load.
+const rand = (i: number, salt: number) => {
+  const x = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+
+const strips = Array.from({ length: STRIP_COUNT }, (_, i) => ({
+  rot: ((rand(i, 1) - 0.5) * 3.2).toFixed(2),
+  len: 156 + Math.round(rand(i, 2) * 30),
+  shift: ((rand(i, 3) - 0.5) * 2).toFixed(2),
+}));
+
+// ragged top edge of the sheet
+const edge = Array.from({ length: 81 }, (_, k) => {
+  const y = 2 + rand(k, 40) * 9 + (k % 7 === 0 ? rand(k, 41) * 5 : 0);
+  return `${(k * 1.25).toFixed(2)}% ${y.toFixed(1)}px`;
+});
+const tornTop = `polygon(${edge.join(',')}, 100% 100%, 0 100%)`;
+
+const burst = (spikes: number, seed: number) => {
+  const pts: string[] = [];
+  for (let k = 0; k < spikes * 2; k++) {
+    const a = (k * Math.PI) / spikes - Math.PI / 2;
+    const r = k % 2 === 0 ? 50 - rand(k, seed) * 3 : 37 + rand(k, seed + 9) * 4;
+    pts.push(`${(50 + r * Math.cos(a)).toFixed(1)}% ${(50 + r * Math.sin(a)).toFixed(1)}%`);
+  }
+  return `polygon(${pts.join(',')})`;
+};
+
+// a loose pile of starbursts; positions and size are % of the cluster box
+const stickers = [
+  { text: 'open to work', pos: 'left:27%;top:-2%', size: 44, rot: 12, spikes: 16, ink: false },
+  { text: 'free!', pos: 'left:-2%;top:16%', size: 30, rot: -16, spikes: 12, ink: true },
+  { text: 'pick me!', pos: 'right:-2%;top:30%', size: 32, rot: -10, spikes: 13, ink: false },
+  { text: 'choose me!', pos: 'left:4%;bottom:2%', size: 38, rot: 8, spikes: 14, ink: true },
+  { text: 'love me!', pos: 'right:12%;bottom:-4%', size: 32, rot: -5, spikes: 13, ink: false },
+];
+---
+
+<footer class="wall" id="contact" data-strips={STRIP_COUNT}>
+  <svg class="defs" aria-hidden="true" width="0" height="0">
+    <filter id="ink-bleed" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="noise"></feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+    </filter>
+  </svg>
+
+  <div class="sheet-wrap">
+    <div class="flyer sheet paper" style={`clip-path:${tornTop}`}>
+      <div class="sheet-grid">
+        <h2 id="flyer-caption" class="caption ink">
+          <span class="caption-small">You saw me from across the screen</span>
+          <span class="caption-big">and really liked my vibe?</span>
+        </h2>
+
+        <div class="stars" aria-hidden="true">
+          {
+            stickers.map((s) => (
+              <span
+                class:list={['sticker', { 'sticker-ink': s.ink }]}
+                style={`${s.pos};--size:${s.size}%;--rot:${s.rot}deg;--burst:${burst(s.spikes, s.size)}`}
+              >
+                <span class="sticker-face">{s.text}</span>
+              </span>
+            ))
+          }
+        </div>
+
+        <div class="cta-wrap">
+          <p class="cta ink" aria-hidden="true">Contact<br />Me!</p>
+          <p class="cta-hint">tear one off ↓</p>
+        </div>
+      </div>
+
+      <div class="meta">
+        <span class="colophon">© {new Date().getFullYear()} Qasim Anwar · varraichu.com</span>
+        <span class="batch" aria-live="polite"><span data-batch>batch no. 1</span> · <span data-left>{STRIP_COUNT} left</span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="strips" role="group" aria-label="Tear-off strips: tear one to get my contact details">
+    {
+      strips.map((s, i) => (
+        <div class="slot" data-i={i} style={`--rot:${s.rot}deg;--len:${s.len}px;--shift:${s.shift}px`}>
+          <span class="stub paper" aria-hidden="true"></span>
+          <button class="strip paper" type="button" aria-label={`Tear off strip ${i + 1} of ${STRIP_COUNT} for contact details`}>
+            <span class="strip-text">Take one</span>
+            <span class="strip-arrow" aria-hidden="true">↓</span>
+          </button>
+        </div>
+      ))
+    }
+  </div>
+
+  <noscript>
+    <p class="noscript">
+      <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a> ·
+      <a href={CONTACT.linkedin}>LinkedIn</a> ·
+      <a href={CONTACT.instagram}>Instagram</a>
+    </p>
+  </noscript>
+
+  <template id="slip-template">
+    <div class="slip" role="dialog" aria-label="Contact details" tabindex="-1">
+      <div class="slip-row slip-head paper">
+        <span class="slip-title">Qasim Anwar</span>
+        <span class="slip-sub">say hi ✦</span>
+        <button class="slip-close" type="button" aria-label="Close contact slip">×</button>
+      </div>
+      <div class="fold" style="--d:0">
+        <div class="slip-row paper">
+          <span class="slip-k">email</span>
+          <a class="slip-v" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+          <button class="slip-copy" type="button" data-copy={CONTACT.email}>copy</button>
+        </div>
+        <div class="fold" style="--d:1">
+          <div class="slip-row paper">
+            <span class="slip-k">linkedin</span>
+            <a class="slip-v" href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer">/in/qasim-anwar ↗</a>
+          </div>
+          <div class="fold" style="--d:2">
+            <div class="slip-row paper">
+              <span class="slip-k">instagram</span>
+              <a class="slip-v" href={CONTACT.instagram} target="_blank" rel="noopener noreferrer">@varraichu.png ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+</footer>
+
+<style>
+  .wall {
+    --paper: #eee6d4;
+    --ink: #171512;
+    --under: #1d1b17;
+    --gutter: clamp(1.25rem, 5vw, 4.5rem);
+    --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32  0 0 0 0 .27  0 0 0 0 .2  0 0 0 .2 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    --blotch: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='b'><feTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .25  0 0 0 .14 0'/></filter><rect width='100%' height='100%' filter='url(%23b)'/></svg>");
+
+    position: relative;
+    overflow: clip;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: var(--ink);
+  }
+
+  .defs {
+    position: absolute;
+  }
+
+  .paper {
+    background-color: var(--paper);
+    background-image: var(--noise), var(--blotch), linear-gradient(175deg, transparent 55%, rgb(120 95 50 / 0.06));
+  }
+
+  .ink {
+    filter: url(#ink-bleed);
+  }
+
+  /* ---------- the sheet ---------- */
+  .sheet-wrap {
+    position: relative;
+    z-index: 2;
+  }
+  .sheet {
+    position: relative;
+    padding: clamp(3.5rem, 6vw, 5.5rem) var(--gutter) 0;
+  }
+  /* a faint fold crease, like it came out of someone's pocket */
+  .sheet::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 62%;
+    width: 2px;
+    background: linear-gradient(90deg, rgb(90 70 40 / 0.1), rgb(255 255 255 / 0.35));
+    pointer-events: none;
+  }
+
+  .sheet-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(240px, 320px) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+
+  .caption {
+    margin: 0;
+    text-transform: uppercase;
+    line-height: 0.9;
+    text-wrap: balance;
+  }
+  .caption-small {
+    display: block;
+    font-size: clamp(1rem, 1.65vw, 1.6rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
+  }
+  .caption-big {
+    display: block;
+    font-size: clamp(2.1rem, 4.1vw, 4.2rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+
+  .stars {
+    position: relative;
+    aspect-ratio: 1.15 / 1;
+  }
+
+  .sticker {
+    position: absolute;
+    width: var(--size);
+    aspect-ratio: 1;
+    rotate: var(--rot);
+    container-type: inline-size;
+  }
+  .sticker::before,
+  .sticker-face {
+    position: absolute;
+    inset: 0;
+    clip-path: var(--burst);
+  }
+  .sticker::before {
+    content: '';
+    background: var(--ink);
+  }
+  .sticker-face {
+    inset: 3.5%;
+    display: grid;
+    place-items: center;
+    padding: 20%;
+    background: var(--paper);
+    background-image: var(--noise);
+    font-weight: 700;
+    font-size: 14cqi;
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    padding: 16%;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--ink);
+  }
+  .sticker-ink .sticker-face {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .cta-wrap {
+    justify-self: end;
+    text-align: right;
+  }
+  .cta {
+    display: inline-block;
+    margin: 0;
+    padding: 0.12em 0.18em 0.06em;
+    background: var(--ink);
+    color: var(--paper);
+    text-transform: uppercase;
+    font-size: clamp(2.4rem, 4.6vw, 4.6rem);
+    font-weight: 700;
+    line-height: 0.88;
+    letter-spacing: -0.04em;
+    rotate: -2deg;
+  }
+  .cta-hint {
+    margin: 0.9rem 0 0;
+    font: 700 12px/1 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    padding: 0 0 1rem;
+    font: 700 11px/1.4 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .colophon {
+    opacity: 0.55;
+  }
+  .batch {
+    opacity: 0.7;
+    text-align: right;
+  }
+
+  /* ---------- strips ---------- */
+  .strips {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-evenly;
+    padding: 0 var(--gutter) 5rem;
+    margin-top: -14px; /* tuck under the sheet so no page shows through */
+    padding-top: 13px;
+    background: var(--under);
+    /* new strips slide out from under the sheet; clip only the top edge */
+    clip-path: inset(0 -60px -400px -60px);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .strips.ready {
+    opacity: 1;
+  }
+
+  .slot {
+    position: relative;
+    width: clamp(38px, 4.6vw, 60px);
+    height: calc(var(--len) + 10px);
+  }
+  /* perforation holes along the top of each strip */
+  .slot::before {
+    content: '';
+    position: absolute;
+    z-index: 3;
+    inset: 0 0 auto;
+    height: 3px;
+    background: radial-gradient(circle, var(--under) 0.9px, transparent 1.3px) 0 0 / 5px 3px;
+    opacity: 0.8;
+    pointer-events: none;
+  }
+  .slot.torn::before {
+    display: none;
+  }
+
+  .stub {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 14px;
+    visibility: hidden;
+  }
+  .slot.torn .stub {
+    visibility: visible;
+  }
+
+  .strip {
+    margin: 0;
+    border: 0;
+    font: inherit;
+    appearance: none;
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+    box-sizing: border-box;
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--len);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 0 7px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transform-origin: 50% 0;
+    transform: translateX(var(--shift)) rotate(var(--rot));
+    transition: transform 0.55s cubic-bezier(0.25, 1.6, 0.45, 1);
+    color: var(--ink);
+  }
+  .strip:focus-visible {
+    outline: 2px dashed var(--paper);
+    outline-offset: 3px;
+  }
+  .strip.dragging {
+    cursor: grabbing;
+    transition: none;
+  }
+  .slot.torn .strip {
+    visibility: hidden;
+  }
+
+  .strip-text,
+  .piece .strip-text {
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    font-weight: 700;
+    font-size: clamp(11px, 1.2vw, 15px);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .strip-arrow {
+    font: 700 13px/1 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  }
+
+  .strip.ruffle {
+    animation: ruffle 0.75s cubic-bezier(0.3, 0.6, 0.4, 1) var(--delay, 0s);
+  }
+  @keyframes ruffle {
+    0% { transform: translateX(var(--shift)) rotate(var(--rot)); }
+    18% { transform: translateX(var(--shift)) rotate(calc(var(--rot) + 6deg * var(--amp))) skewY(calc(-1.5deg * var(--amp))) scaleX(0.96); }
+    42% { transform: translateX(var(--shift)) rotate(calc(var(--rot) - 4deg * var(--amp))) skewY(calc(1deg * var(--amp))); }
+    66% { transform: translateX(var(--shift)) rotate(calc(var(--rot) + 2deg * var(--amp))); }
+    84% { transform: translateX(var(--shift)) rotate(calc(var(--rot) - 0.8deg * var(--amp))); }
+    100% { transform: translateX(var(--shift)) rotate(var(--rot)); }
+  }
+
+  /* torn-off piece in flight (created by JS) */
+  .wall :global(.piece) {
+    position: absolute;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 0 7px;
+    box-sizing: border-box;
+    font-family: inherit;
+    color: var(--ink);
+    pointer-events: none;
+  }
+
+  /* ---------- contact slip ---------- */
+  .wall :global(.slip) {
+    position: absolute;
+    z-index: 30;
+    width: min(350px, calc(100vw - 2rem));
+    perspective: 900px;
+    rotate: -2.5deg;
+    font-family: inherit;
+    color: var(--ink);
+    outline: none;
+  }
+  .wall :global(.slip-row) {
+    position: relative;
+    background-color: #f7f2e6;
+    border: 1.5px solid var(--ink);
+    border-bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 46px;
+    padding: 0 0.9rem;
+    font-size: 13px;
+  }
+  .wall :global(.slip-head) {
+
+  }
+  .wall :global(.slip-title) {
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 19px;
+    text-transform: uppercase;
+  }
+  .wall :global(.slip-sub) {
+    opacity: 0.6;
+    font-size: 12px;
+  }
+  .wall :global(.slip-close),
+  .wall :global(.slip-copy) {
+    all: unset;
+    cursor: pointer;
+    margin-left: auto;
+  }
+  .wall :global(.slip-close) {
+    font-size: 22px;
+    line-height: 1;
+    padding: 4px 6px;
+  }
+  .wall :global(.slip-copy) {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid currentColor;
+  }
+  .wall :global(.slip-close:focus-visible),
+  .wall :global(.slip-copy:focus-visible),
+  .wall :global(.slip-v:focus-visible) {
+    outline: 2px dashed var(--ink);
+    outline-offset: 2px;
+  }
+  .wall :global(.slip-k) {
+    width: 4.9rem;
+    flex-shrink: 0;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    opacity: 0.6;
+  }
+  .wall :global(.slip-v) {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .wall :global(.slip-v:hover) {
+    text-decoration: underline wavy;
+    text-underline-offset: 3px;
+  }
+
+  /* accordion folds: each panel hangs off the one above */
+  .wall :global(.fold) {
+    position: relative;
+    transform-origin: 50% 0;
+    transform-style: preserve-3d;
+    transform: rotateX(-92deg);
+    transition: transform 0.42s cubic-bezier(0.3, 1.35, 0.5, 1) calc(var(--d) * 0.12s);
+  }
+  .wall :global(.fold > .slip-row) {
+    border-top: 1.5px dashed var(--ink);
+  }
+  .wall :global(.fold:not(:has(.fold)) > .slip-row) {
+    border-bottom: 1.5px solid var(--ink);
+  }
+  .wall :global(.fold > .slip-row::after) {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(60 45 20 / 0.45), rgb(60 45 20 / 0.1));
+    transition: opacity 0.42s calc(var(--d) * 0.12s);
+    pointer-events: none;
+  }
+  .wall :global(.slip.open .fold) {
+    transform: rotateX(0deg);
+  }
+  .wall :global(.slip.open .fold > .slip-row::after) {
+    opacity: 0;
+  }
+
+  .noscript {
+    margin: 0;
+    padding: 0 var(--gutter) 2rem;
+    font: 400 12px/1.4 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: var(--paper);
+  }
+  .noscript a {
+    color: inherit;
+  }
+
+  /* ---------- small screens: stack ---------- */
+  @media (max-width: 760px) {
+    .sheet-grid {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+      gap: 2.75rem;
+    }
+    .stars {
+      width: min(84vw, 320px);
+    }
+    .cta-wrap {
+      justify-self: center;
+      text-align: center;
+    }
+    .sheet::before {
+      display: none;
+    }
+    .meta {
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .strips {
+      justify-content: center;
+      gap: 3px;
+      padding-inline: 0.75rem;
+    }
+    .slot {
+      width: auto;
+      flex: 1;
+      max-width: 52px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .strip,
+    .wall :global(.fold),
+    .wall :global(.fold > .slip-row::after) {
+      transition: none;
+    }
+    .strip.ruffle {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  type FlyerState = { gen: number; torn: number[] };
+
+  const wall = document.querySelector<HTMLElement>('.wall')!;
+  const flyer = wall.querySelector<HTMLElement>('.flyer')!;
+  const stripsEl = wall.querySelector<HTMLElement>('.strips')!;
+  const slots = [...wall.querySelectorAll<HTMLElement>('.slot')];
+  const template = wall.querySelector<HTMLTemplateElement>('#slip-template')!;
+  const batchEl = wall.querySelector<HTMLElement>('[data-batch]')!;
+  const leftEl = wall.querySelector<HTMLElement>('[data-left]')!;
+  const N = slots.length;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let gen = 0;
+  const torn = new Set<number>();
+  const pending = new Set<number>(); // torn here, not yet confirmed by the server
+  let ready = false;
+
+  const stripOf = (i: number) => slots[i].querySelector<HTMLButtonElement>('.strip')!;
+
+  /* ---------------- sound ---------------- */
+  let audio: AudioContext | null = null;
+  function playRip() {
+    try {
+      audio ??= new AudioContext();
+      const ctx = audio;
+      const dur = 0.34;
+      const len = Math.floor(ctx.sampleRate * dur);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      const grain = Math.floor(ctx.sampleRate * 0.006);
+      let amp = 1;
+      for (let s = 0; s < len; s++) {
+        if (s % grain === 0) amp = 0.25 + Math.random() * 0.75; // paper fibres snapping
+        const t = s / len;
+        const env = Math.min(1, t * 30) * Math.pow(1 - t, 1.4);
+        data[s] = (Math.random() * 2 - 1) * amp * env;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.value = 0.9 + Math.random() * 0.25;
+      const band = ctx.createBiquadFilter();
+      band.type = 'bandpass';
+      band.frequency.value = 2600;
+      band.Q.value = 0.6;
+      const gain = ctx.createGain();
+      gain.gain.value = 0.16;
+      src.connect(band).connect(gain).connect(ctx.destination);
+      src.start();
+    } catch {
+      /* no audio, no problem */
+    }
+  }
+
+  /* ---------------- torn edges ---------------- */
+  function jag() {
+    const pts: [number, number][] = [];
+    const steps = 7;
+    for (let k = 0; k <= steps; k++) pts.push([(k / steps) * 100, 5 + Math.random() * 7]);
+    return pts;
+  }
+  const stubClip = (pts: [number, number][]) =>
+    `polygon(0 0, 100% 0, ${[...pts].reverse().map(([x, y]) => `${x}% ${y}px`).join(', ')})`;
+  const pieceClip = (pts: [number, number][]) =>
+    `polygon(${pts.map(([x, y]) => `${x}% ${y}px`).join(', ')}, 100% 100%, 0 100%)`;
+
+  function markTorn(i: number, pts = jag()) {
+    torn.add(i);
+    const slot = slots[i];
+    slot.querySelector<HTMLElement>('.stub')!.style.clipPath = stubClip(pts);
+    const strip = stripOf(i);
+    strip.classList.remove('dragging', 'ruffle');
+    strip.style.transform = '';
+    strip.disabled = true;
+    slot.classList.add('torn');
+    return pts;
+  }
+
+  function markFresh(i: number) {
+    torn.delete(i);
+    slots[i].classList.remove('torn');
+    stripOf(i).disabled = false;
+  }
+
+  function updateCounter() {
+    batchEl.textContent = `batch no. ${gen + 1}`;
+    const left = N - torn.size;
+    leftEl.textContent = left === 0 ? 'restocking…' : `${left} left`;
+  }
+
+  /* ---------------- shared state ---------------- */
+  function apply(state: FlyerState, initial = false) {
+    if (state.gen > gen && !initial) {
+      gen = state.gen;
+      restock(state.torn);
+      return;
+    }
+    if (state.gen < gen) return; // stale response
+    gen = state.gen;
+    const serverTorn = new Set(state.torn);
+    for (let i = 0; i < N; i++) {
+      const shouldBeTorn = serverTorn.has(i) || pending.has(i);
+      if (shouldBeTorn && !torn.has(i)) {
+        if (initial || reduceMotion) markTorn(i);
+        else dropRemote(i);
+      } else if (!shouldBeTorn && torn.has(i)) {
+        markFresh(i);
+      }
+    }
+    updateCounter();
+  }
+
+  // Someone else tore it: it lets go and drops off the flyer.
+  function dropRemote(i: number) {
+    torn.add(i);
+    const strip = stripOf(i);
+    const spin = (Math.random() - 0.5) * 40;
+    strip
+      .animate(
+        [
+          { transform: getComputedStyle(strip).transform, opacity: 1 },
+          { transform: `translate(${spin * 0.6}px, 70px) rotate(${spin}deg)`, opacity: 0 },
+        ],
+        { duration: 650, easing: 'cubic-bezier(.5,0,.8,.5)' },
+      )
+      .finished.then(() => markTorn(i));
+  }
+
+  // Everyone tore their strip: a fresh batch slides out from under the sheet.
+  function restock(stillTorn: number[]) {
+    window.setTimeout(() => {
+      for (let i = 0; i < N; i++) {
+        if (stillTorn.includes(i)) continue;
+        markFresh(i);
+        if (reduceMotion) continue;
+        const cs = getComputedStyle(slots[i]);
+        stripOf(i).animate(
+          [
+            { transform: `translateY(-105%)` },
+            { transform: `translateX(${cs.getPropertyValue('--shift')}) rotate(${cs.getPropertyValue('--rot')})` },
+          ],
+          { duration: 700, delay: i * 70, easing: 'cubic-bezier(.25,1.5,.45,1)', fill: 'backwards' },
+        );
+      }
+      stillTorn.forEach((i) => markTorn(i));
+      updateCounter();
+    }, 1200);
+    updateCounter();
+  }
+
+  async function refresh(initial = false) {
+    try {
+      const res = await fetch('/api/flyer', { cache: 'no-store' });
+      if (res.ok) apply(await res.json(), initial || !ready);
+    } catch {
+      /* offline: keep what we have */
+    } finally {
+      if (!ready) {
+        ready = true;
+        stripsEl.classList.add('ready');
+      }
+    }
+  }
+
+  async function sendTear(i: number) {
+    try {
+      const res = await fetch('/api/flyer', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ index: i, gen }),
+      });
+      pending.delete(i);
+      if (res.ok) apply(await res.json());
+    } catch {
+      pending.delete(i);
+    }
+  }
+
+  /* ---------------- tearing ---------------- */
+  function wallPoint(rect: DOMRect) {
+    const w = wall.getBoundingClientRect();
+    return { x: rect.left - w.left, y: rect.top - w.top };
+  }
+
+  function tear(i: number, from = { dx: 0, dy: 0, rot: 0 }) {
+    if (torn.has(i)) return;
+    const strip = stripOf(i);
+    const base = parseFloat(getComputedStyle(slots[i]).getPropertyValue('--rot')) || 0;
+
+    // measure before the strip is hidden; offsetWidth/Height ignore transforms
+    const w = strip.offsetWidth;
+    const h = strip.offsetHeight;
+    const slotPos = wallPoint(slots[i].getBoundingClientRect());
+
+    playRip();
+    pending.add(i);
+    const pts = markTorn(i);
+    updateCounter();
+    sendTear(i);
+
+    const piece = strip.cloneNode(true) as HTMLElement;
+    piece.className = 'piece paper';
+    piece.removeAttribute('aria-label');
+    piece.setAttribute('aria-hidden', 'true');
+    Object.assign(piece.style, {
+      left: `${slotPos.x}px`,
+      top: `${slotPos.y}px`,
+      width: `${w}px`,
+      height: `${h}px`,
+      clipPath: pieceClip(pts),
+      transformOrigin: '50% 0',
+    });
+    wall.appendChild(piece);
+
+    openSlip(piece, { x: slotPos.x, y: slotPos.y, w, h }, { ...from, rot: from.rot || base });
+  }
+
+  /* ---------------- the slip ---------------- */
+  let slip: HTMLElement | null = null;
+  let lastFocus: HTMLElement | null = null;
+
+  function landingSpot(slipW: number, box: { x: number; w: number }) {
+    // lands on the sheet, just above the strip it came from
+    const wr = wall.getBoundingClientRect();
+    const fr = flyer.getBoundingClientRect();
+    const slipH = 46 * 4;
+    const cx = box.x + box.w / 2;
+    const x = Math.min(Math.max(cx - slipW * 0.35, 16), wr.width - slipW - 16);
+    const y = Math.max(fr.top - wr.top + 40, fr.bottom - wr.top - slipH - 70);
+    return { x, y };
+  }
+
+  function openSlip(
+    piece: HTMLElement,
+    box: { x: number; y: number; w: number; h: number },
+    from: { dx: number; dy: number; rot: number },
+  ) {
+    closeSlip();
+    lastFocus = document.activeElement as HTMLElement | null;
+
+    const el = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    el.style.visibility = 'hidden';
+    wall.appendChild(el);
+    const slipW = el.offsetWidth;
+    const target = landingSpot(slipW, box);
+    el.style.left = `${target.x}px`;
+    el.style.top = `${target.y}px`;
+    slip = el;
+    wireSlip(el);
+
+    // Pivot is the strip's top-centre. Turned 90° clockwise it lies along the
+    // slip's head, reading left to right, ending at the pivot.
+    const headH = 46;
+    const endX = target.x + box.h - (box.x + box.w / 2);
+    const endY = target.y + headH / 2 - box.y;
+    const dir = endX >= 0 ? 1 : -1;
+
+    const flight = piece.animate(
+      [
+        { transform: `translate(${from.dx}px, ${from.dy}px) rotate(${from.rot}deg)` },
+        { transform: `translate(${from.dx + dir * 14}px, ${from.dy + 26}px) rotate(${from.rot + dir * 18}deg)`, offset: 0.18 },
+        { transform: `translate(${endX * 0.45}px, ${endY * 0.35 - 30}px) rotate(50deg)`, offset: 0.5 },
+        { transform: `translate(${endX * 0.85}px, ${endY * 0.92}px) rotate(104deg)`, offset: 0.8 },
+        { transform: `translate(${endX}px, ${endY}px) rotate(87.5deg)` },
+      ],
+      { duration: reduceMotion ? 1 : 950, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'forwards' },
+    );
+
+    flight.finished.then(() => {
+      if (slip !== el) {
+        piece.remove();
+        return;
+      }
+      el.style.visibility = '';
+      el.animate([{ transform: 'scale(1.03) translateY(-3px)' }, { transform: 'none' }], {
+        duration: reduceMotion ? 1 : 260,
+        easing: 'cubic-bezier(.3,1.6,.5,1)',
+      });
+      piece.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished.then(() => piece.remove());
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('open')));
+      el.focus({ preventScroll: true });
+    });
+  }
+
+  function wireSlip(el: HTMLElement) {
+    el.querySelector('.slip-close')!.addEventListener('click', () => closeSlip(true));
+    el.querySelectorAll<HTMLButtonElement>('.slip-copy').forEach((btn) =>
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+          btn.textContent = 'copied!';
+        } catch {
+          btn.textContent = 'hmm, select it';
+        }
+        window.setTimeout(() => (btn.textContent = 'copy'), 1600);
+      }),
+    );
+  }
+
+  function closeSlip(restoreFocus = false) {
+    const el = slip;
+    if (!el) return;
+    slip = null;
+    el.classList.remove('open');
+    el.style.pointerEvents = 'none';
+    el.animate(
+      [
+        { transform: 'none', opacity: 1 },
+        { transform: 'translate(24px, 60px) rotate(14deg)', opacity: 0 },
+      ],
+      { duration: reduceMotion ? 1 : 420, delay: reduceMotion ? 0 : 320, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' },
+    ).finished.then(() => el.remove());
+    if (restoreFocus) lastFocus?.focus({ preventScroll: true });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && slip) closeSlip(true);
+  });
+  document.addEventListener('pointerdown', (e) => {
+    const t = e.target as HTMLElement;
+    if (slip && slip.style.visibility !== 'hidden' && !slip.contains(t) && !t.closest('.strip')) closeSlip();
+  });
+
+  /* ---------------- drag + click + ruffle ---------------- */
+  let drag: { i: number; x0: number; y0: number; t0: number; dx: number; dy: number; tx: number; ty: number; rot: number } | null = null;
+  const TEAR_AT = 64;
+
+  slots.forEach((slot, i) => {
+    const strip = stripOf(i);
+    const base = () => parseFloat(getComputedStyle(slot).getPropertyValue('--rot')) || 0;
+
+    strip.addEventListener('pointerdown', (e) => {
+      if (torn.has(i) || e.button !== 0) return;
+      strip.setPointerCapture(e.pointerId);
+      strip.classList.remove('ruffle');
+      strip.classList.add('dragging');
+      drag = { i, x0: e.clientX, y0: e.clientY, t0: performance.now(), dx: 0, dy: 0, tx: 0, ty: 0, rot: base() };
+    });
+
+    strip.addEventListener('pointermove', (e) => {
+      if (!drag || drag.i !== i) return;
+      drag.dx = e.clientX - drag.x0;
+      drag.dy = e.clientY - drag.y0;
+      const pull = Math.max(0, drag.dy);
+      // paper doesn't stretch much: heavy resistance, a bit of strain
+      drag.ty = pull * 0.32;
+      drag.tx = drag.dx * 0.12;
+      drag.rot = base() + drag.dx * 0.1;
+      strip.style.transform = `translate(${drag.tx}px, ${drag.ty}px) rotate(${drag.rot}deg) scaleY(${1 + pull / 1400})`;
+      if (pull > TEAR_AT) {
+        const d = drag;
+        drag = null;
+        tear(i, { dx: d.tx, dy: d.ty, rot: d.rot });
+      }
+    });
+
+    const release = () => {
+      if (!drag || drag.i !== i) return;
+      const d = drag;
+      drag = null;
+      strip.classList.remove('dragging');
+      strip.style.transform = '';
+      if (Math.hypot(d.dx, d.dy) < 6 && performance.now() - d.t0 < 500) tear(i);
+    };
+    strip.addEventListener('pointerup', release);
+    strip.addEventListener('pointercancel', () => {
+      drag = null;
+      strip.classList.remove('dragging');
+      strip.style.transform = '';
+    });
+
+    // keyboard (Enter / Space) arrives as a click with detail 0
+    strip.addEventListener('click', (e) => {
+      if (e.detail === 0) tear(i);
+    });
+
+    strip.addEventListener('pointerenter', (e) => {
+      if (reduceMotion || drag || e.pointerType !== 'mouse') return;
+      const r = strip.getBoundingClientRect();
+      const dir = e.clientX < r.left + r.width / 2 ? 1 : -1; // swing away from the cursor
+      for (let d = -2; d <= 2; d++) {
+        const j = i + d;
+        if (j < 0 || j >= N || torn.has(j)) continue;
+        const s = stripOf(j);
+        s.style.setProperty('--amp', String([1, 0.45, 0.18][Math.abs(d)] * dir));
+        s.style.setProperty('--delay', `${Math.abs(d) * 45}ms`);
+        s.classList.remove('ruffle');
+        void s.offsetWidth;
+        s.classList.add('ruffle');
+      }
+    });
+    strip.addEventListener('animationend', () => strip.classList.remove('ruffle'));
+  });
+
+  /* ---------------- polling ---------------- */
+  let onScreen = false;
+  new IntersectionObserver(([entry]) => {
+    onScreen = entry.isIntersecting;
+    if (onScreen) refresh();
+  }, { rootMargin: '200px' }).observe(flyer);
+
+  window.setInterval(() => {
+    if (onScreen && !document.hidden && !drag) refresh();
+  }, 4000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && onScreen) refresh();
+  });
+
+  refresh(true);
+</script>

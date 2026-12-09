@@ -371,22 +371,15 @@ const stickers = [
     align-items: center;
     justify-content: space-between;
     padding: 9px 0 7px;
-    cursor: grab;
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
-    transform-origin: 50% 0;
-    transform: translateX(var(--shift)) rotate(var(--rot));
-    transition: transform 0.55s cubic-bezier(0.25, 1.6, 0.45, 1);
+    transform-origin: 50% 0; /* GSAP owns the transform; resting pose comes from --shift/--rot */
     color: var(--ink);
   }
   .strip:focus-visible {
     outline: 2px dashed var(--paper);
     outline-offset: 3px;
-  }
-  .strip.dragging {
-    cursor: grabbing;
-    transition: none;
   }
   .slot.torn .strip {
     visibility: hidden;
@@ -406,21 +399,14 @@ const stickers = [
     font: 700 13px/1 'Helvetica Neue', Helvetica, Arial, sans-serif;
   }
 
-  .strip.ruffle {
-    animation: ruffle 0.75s cubic-bezier(0.3, 0.6, 0.4, 1) var(--delay, 0s);
-  }
-  @keyframes ruffle {
-    0% { transform: translateX(var(--shift)) rotate(var(--rot)); }
-    18% { transform: translateX(var(--shift)) rotate(calc(var(--rot) + 6deg * var(--amp))) skewY(calc(-1.5deg * var(--amp))) scaleX(0.96); }
-    42% { transform: translateX(var(--shift)) rotate(calc(var(--rot) - 4deg * var(--amp))) skewY(calc(1deg * var(--amp))); }
-    66% { transform: translateX(var(--shift)) rotate(calc(var(--rot) + 2deg * var(--amp))); }
-    84% { transform: translateX(var(--shift)) rotate(calc(var(--rot) - 0.8deg * var(--amp))); }
-    100% { transform: translateX(var(--shift)) rotate(var(--rot)); }
-  }
 
   /* torn-off piece in flight (created by JS) */
   .wall :global(.piece) {
     position: absolute;
+    margin: 0;
+    border: 0; /* it's a cloned <button>: drop the native border */
+    appearance: none;
+    font: inherit;
     z-index: 20;
     display: flex;
     flex-direction: column;
@@ -588,19 +574,21 @@ const stickers = [
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .strip,
     .wall :global(.fold),
     .wall :global(.fold > .slip-row::after) {
       transition: none;
-    }
-    .strip.ruffle {
-      animation: none;
     }
   }
 </style>
 
 <script>
+  import { Draggable } from 'gsap/Draggable';
+  import { gsap, prefersReducedMotion as reduceMotion } from '../lib/motion';
+
+  gsap.registerPlugin(Draggable);
+
   type FlyerState = { gen: number; torn: number[] };
+  type Pose = { x: number; y: number; rot: number; vx: number; vy: number };
 
   const wall = document.querySelector<HTMLElement>('.wall')!;
   const flyer = wall.querySelector<HTMLElement>('.flyer')!;
@@ -610,14 +598,27 @@ const stickers = [
   const batchEl = wall.querySelector<HTMLElement>('[data-batch]')!;
   const leftEl = wall.querySelector<HTMLElement>('[data-left]')!;
   const N = slots.length;
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let gen = 0;
   const torn = new Set<number>();
   const pending = new Set<number>(); // torn here, not yet confirmed by the server
   let ready = false;
+  let dragging = false;
 
   const stripOf = (i: number) => slots[i].querySelector<HTMLButtonElement>('.strip')!;
+  // each strip's resting pose comes from the seeded --shift / --rot on its slot
+  const rest = slots.map((slot) => {
+    const cs = getComputedStyle(slot);
+    return { x: parseFloat(cs.getPropertyValue('--shift')) || 0, rot: parseFloat(cs.getPropertyValue('--rot')) || 0 };
+  });
+
+  /** Put a strip back at rest, killing whatever it was doing. */
+  function settle(i: number) {
+    const strip = stripOf(i);
+    gsap.killTweensOf(strip);
+    gsap.set(strip, { x: rest[i].x, y: 0, yPercent: 0, rotation: rest[i].rot, skewY: 0, scaleY: 1, opacity: 1, transformOrigin: '50% 0' });
+  }
+  slots.forEach((_, i) => settle(i));
 
   /* ---------------- sound ---------------- */
   let audio: AudioContext | null = null;
@@ -667,13 +668,11 @@ const stickers = [
 
   function markTorn(i: number, pts = jag()) {
     torn.add(i);
-    const slot = slots[i];
-    slot.querySelector<HTMLElement>('.stub')!.style.clipPath = stubClip(pts);
-    const strip = stripOf(i);
-    strip.classList.remove('dragging', 'ruffle');
-    strip.style.transform = '';
-    strip.disabled = true;
-    slot.classList.add('torn');
+    slots[i].querySelector<HTMLElement>('.stub')!.style.clipPath = stubClip(pts);
+    settle(i);
+    stripOf(i).disabled = true;
+    draggables[i]?.disable();
+    slots[i].classList.add('torn');
     return pts;
   }
 
@@ -681,6 +680,7 @@ const stickers = [
     torn.delete(i);
     slots[i].classList.remove('torn');
     stripOf(i).disabled = false;
+    draggables[i]?.enable();
   }
 
   function updateCounter() {
@@ -711,42 +711,36 @@ const stickers = [
     updateCounter();
   }
 
-  // Someone else tore it: it lets go and drops off the flyer.
+  // Someone else tore it: it lets go and drops off the sheet.
   function dropRemote(i: number) {
     torn.add(i);
-    const strip = stripOf(i);
+    draggables[i]?.disable();
     const spin = (Math.random() - 0.5) * 40;
-    strip
-      .animate(
-        [
-          { transform: getComputedStyle(strip).transform, opacity: 1 },
-          { transform: `translate(${spin * 0.6}px, 70px) rotate(${spin}deg)`, opacity: 0 },
-        ],
-        { duration: 650, easing: 'cubic-bezier(.5,0,.8,.5)' },
-      )
-      .finished.then(() => markTorn(i));
+    gsap.to(stripOf(i), {
+      x: rest[i].x + spin * 0.6,
+      y: 80,
+      rotation: spin,
+      opacity: 0,
+      duration: 0.65,
+      ease: 'power2.in',
+      onComplete: () => markTorn(i),
+    });
   }
 
   // Everyone tore their strip: a fresh batch slides out from under the sheet.
   function restock(stillTorn: number[]) {
-    window.setTimeout(() => {
+    updateCounter();
+    gsap.delayedCall(1.2, () => {
       for (let i = 0; i < N; i++) {
         if (stillTorn.includes(i)) continue;
         markFresh(i);
-        if (reduceMotion) continue;
-        const cs = getComputedStyle(slots[i]);
-        stripOf(i).animate(
-          [
-            { transform: `translateY(-105%)` },
-            { transform: `translateX(${cs.getPropertyValue('--shift')}) rotate(${cs.getPropertyValue('--rot')})` },
-          ],
-          { duration: 700, delay: i * 70, easing: 'cubic-bezier(.25,1.5,.45,1)', fill: 'backwards' },
-        );
+        if (!reduceMotion) {
+          gsap.from(stripOf(i), { yPercent: -105, duration: 0.8, delay: i * 0.07, ease: 'back.out(1.7)' });
+        }
       }
       stillTorn.forEach((i) => markTorn(i));
       updateCounter();
-    }, 1200);
-    updateCounter();
+    });
   }
 
   async function refresh(initial = false) {
@@ -783,15 +777,27 @@ const stickers = [
     return { x: rect.left - w.left, y: rect.top - w.top };
   }
 
-  function tear(i: number, from = { dx: 0, dy: 0, rot: 0 }) {
+  function tear(i: number, from?: Pose) {
     if (torn.has(i)) return;
     const strip = stripOf(i);
-    const base = parseFloat(getComputedStyle(slots[i]).getPropertyValue('--rot')) || 0;
+    const pose: Pose = from ?? {
+      x: Number(gsap.getProperty(strip, 'x')),
+      y: Number(gsap.getProperty(strip, 'y')),
+      rot: Number(gsap.getProperty(strip, 'rotation')),
+      vx: 0,
+      vy: 0,
+    };
 
     // measure before the strip is hidden; offsetWidth/Height ignore transforms
     const w = strip.offsetWidth;
     const h = strip.offsetHeight;
     const slotPos = wallPoint(slots[i].getBoundingClientRect());
+
+    const piece = strip.cloneNode(true) as HTMLElement;
+    piece.className = 'piece paper';
+    piece.removeAttribute('style');
+    piece.removeAttribute('aria-label');
+    piece.setAttribute('aria-hidden', 'true');
 
     playRip();
     pending.add(i);
@@ -799,21 +805,17 @@ const stickers = [
     updateCounter();
     sendTear(i);
 
-    const piece = strip.cloneNode(true) as HTMLElement;
-    piece.className = 'piece paper';
-    piece.removeAttribute('aria-label');
-    piece.setAttribute('aria-hidden', 'true');
     Object.assign(piece.style, {
       left: `${slotPos.x}px`,
       top: `${slotPos.y}px`,
       width: `${w}px`,
       height: `${h}px`,
       clipPath: pieceClip(pts),
-      transformOrigin: '50% 0',
     });
     wall.appendChild(piece);
+    gsap.set(piece, { x: pose.x, y: pose.y, rotation: pose.rot, transformOrigin: '50% 0' });
 
-    openSlip(piece, { x: slotPos.x, y: slotPos.y, w, h }, { ...from, rot: from.rot || base });
+    openSlip(piece, { x: slotPos.x, y: slotPos.y, w, h }, pose);
   }
 
   /* ---------------- the slip ---------------- */
@@ -831,11 +833,7 @@ const stickers = [
     return { x, y };
   }
 
-  function openSlip(
-    piece: HTMLElement,
-    box: { x: number; y: number; w: number; h: number },
-    from: { dx: number; dy: number; rot: number },
-  ) {
+  function openSlip(piece: HTMLElement, box: { x: number; y: number; w: number; h: number }, from: Pose) {
     closeSlip();
     lastFocus = document.activeElement as HTMLElement | null;
 
@@ -849,38 +847,39 @@ const stickers = [
     slip = el;
     wireSlip(el);
 
-    // Pivot is the strip's top-centre. Turned 90° clockwise it lies along the
-    // slip's head, reading left to right, ending at the pivot.
-    const headH = 46;
+    // Pivot is the strip's top-centre. Turned ~90° it lies along the slip's
+    // head, reading left to right, ending at the pivot.
     const endX = target.x + box.h - (box.x + box.w / 2);
-    const endY = target.y + headH / 2 - box.y;
+    const endY = target.y + 23 - box.y;
     const dir = endX >= 0 ? 1 : -1;
+    // the fling carries into the first beat of the flight (velocities are px/s)
+    const kickX = gsap.utils.clamp(-80, 80, from.vx * 0.06);
+    const kickY = gsap.utils.clamp(0, 90, from.vy * 0.05);
 
-    const flight = piece.animate(
-      [
-        { transform: `translate(${from.dx}px, ${from.dy}px) rotate(${from.rot}deg)` },
-        { transform: `translate(${from.dx + dir * 14}px, ${from.dy + 26}px) rotate(${from.rot + dir * 18}deg)`, offset: 0.18 },
-        { transform: `translate(${endX * 0.45}px, ${endY * 0.35 - 30}px) rotate(50deg)`, offset: 0.5 },
-        { transform: `translate(${endX * 0.85}px, ${endY * 0.92}px) rotate(104deg)`, offset: 0.8 },
-        { transform: `translate(${endX}px, ${endY}px) rotate(87.5deg)` },
-      ],
-      { duration: reduceMotion ? 1 : 950, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'forwards' },
-    );
-
-    flight.finished.then(() => {
+    const land = () => {
       if (slip !== el) {
         piece.remove();
         return;
       }
       el.style.visibility = '';
-      el.animate([{ transform: 'scale(1.03) translateY(-3px)' }, { transform: 'none' }], {
-        duration: reduceMotion ? 1 : 260,
-        easing: 'cubic-bezier(.3,1.6,.5,1)',
-      });
-      piece.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished.then(() => piece.remove());
+      gsap.from(el, { scale: 1.03, y: -3, duration: reduceMotion ? 0 : 0.3, ease: 'back.out(3)' });
+      gsap.to(piece, { opacity: 0, duration: 0.16, onComplete: () => piece.remove() });
       requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('open')));
       el.focus({ preventScroll: true });
-    });
+    };
+
+    if (reduceMotion) {
+      gsap.set(piece, { x: endX, y: endY, rotation: 87.5 });
+      land();
+      return;
+    }
+
+    gsap
+      .timeline({ onComplete: land })
+      .to(piece, { x: from.x + kickX + dir * 12, y: from.y + kickY + 24, rotation: from.rot + dir * 18, duration: 0.2, ease: 'power2.out' })
+      .to(piece, { x: endX * 0.45, y: endY * 0.35 - 30, rotation: 50, duration: 0.3, ease: 'sine.inOut' })
+      .to(piece, { x: endX * 0.85, y: endY * 0.92, rotation: 104, duration: 0.28, ease: 'sine.inOut' })
+      .to(piece, { x: endX, y: endY, rotation: 87.5, duration: 0.22, ease: 'back.out(2)' });
   }
 
   function wireSlip(el: HTMLElement) {
@@ -893,7 +892,7 @@ const stickers = [
         } catch {
           btn.textContent = 'hmm, select it';
         }
-        window.setTimeout(() => (btn.textContent = 'copy'), 1600);
+        gsap.delayedCall(1.6, () => (btn.textContent = 'copy'));
       }),
     );
   }
@@ -904,13 +903,16 @@ const stickers = [
     slip = null;
     el.classList.remove('open');
     el.style.pointerEvents = 'none';
-    el.animate(
-      [
-        { transform: 'none', opacity: 1 },
-        { transform: 'translate(24px, 60px) rotate(14deg)', opacity: 0 },
-      ],
-      { duration: reduceMotion ? 1 : 420, delay: reduceMotion ? 0 : 320, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' },
-    ).finished.then(() => el.remove());
+    gsap.to(el, {
+      x: 24,
+      y: 60,
+      rotation: '+=14',
+      opacity: 0,
+      duration: reduceMotion ? 0 : 0.42,
+      delay: reduceMotion ? 0 : 0.32,
+      ease: 'power2.in',
+      onComplete: () => el.remove(),
+    });
     if (restoreFocus) lastFocus?.focus({ preventScroll: true });
   }
 
@@ -922,52 +924,94 @@ const stickers = [
     if (slip && slip.style.visibility !== 'hidden' && !slip.contains(t) && !t.closest('.strip')) closeSlip();
   });
 
-  /* ---------------- drag + click + ruffle ---------------- */
-  let drag: { i: number; x0: number; y0: number; t0: number; dx: number; dy: number; tx: number; ty: number; rot: number } | null = null;
-  const TEAR_AT = 64;
+  /* ---------------- drag (GSAP Draggable) + ruffle ---------------- */
+  const TEAR_AT = 64; // px of downward pull before the perforation gives
 
-  slots.forEach((slot, i) => {
+  function ruffle(i: number, dir: number) {
+    for (let d = -2; d <= 2; d++) {
+      const j = i + d;
+      if (j < 0 || j >= N || torn.has(j)) continue;
+      const amp = [1, 0.45, 0.18][Math.abs(d)] * dir;
+      const r = rest[j].rot;
+      gsap.to(stripOf(j), {
+        keyframes: {
+          rotation: [r + 6 * amp, r - 4 * amp, r + 2 * amp, r - 0.8 * amp, r],
+          skewY: [-1.5 * amp, 1 * amp, 0, 0, 0],
+          easeEach: 'sine.inOut',
+        },
+        duration: 0.75,
+        delay: Math.abs(d) * 0.045,
+        overwrite: 'auto',
+      });
+    }
+  }
+
+  const draggables = slots.map((slot, i) => {
     const strip = stripOf(i);
-    const base = () => parseFloat(getComputedStyle(slot).getPropertyValue('--rot')) || 0;
+    const samples: { t: number; x: number; y: number }[] = [];
+    let startX = 0;
+    let startY = 0;
 
-    strip.addEventListener('pointerdown', (e) => {
-      if (torn.has(i) || e.button !== 0) return;
-      strip.setPointerCapture(e.pointerId);
-      strip.classList.remove('ruffle');
-      strip.classList.add('dragging');
-      drag = { i, x0: e.clientX, y0: e.clientY, t0: performance.now(), dx: 0, dy: 0, tx: 0, ty: 0, rot: base() };
-    });
+    const [drag] = Draggable.create(strip, {
+      type: 'x,y',
+      dragClickables: true, // the strip is a <button>
+      minimumMovement: 4,
+      cursor: 'grab',
+      activeCursor: 'grabbing',
+      zIndexBoost: false,
+      // paper barely gives: heavy resistance sideways, a little downward give
+      liveSnap: {
+        x: (v: number) => rest[i].x + (v - rest[i].x) * 0.12,
+        y: (v: number) => Math.max(0, v) * 0.32,
+      },
+      onPress(this: Draggable) {
+        gsap.killTweensOf(strip);
+        startX = this.pointerX;
+        startY = this.pointerY;
+        samples.length = 0;
+      },
+      onDragStart() {
+        dragging = true;
+      },
+      onDrag(this: Draggable) {
+        const dx = this.pointerX - startX;
+        const pull = Math.max(0, this.pointerY - startY);
+        samples.push({ t: performance.now(), x: this.pointerX, y: this.pointerY });
+        if (samples.length > 6) samples.shift();
+        gsap.set(strip, { rotation: rest[i].rot + dx * 0.1, scaleY: 1 + pull / 1400 });
 
-    strip.addEventListener('pointermove', (e) => {
-      if (!drag || drag.i !== i) return;
-      drag.dx = e.clientX - drag.x0;
-      drag.dy = e.clientY - drag.y0;
-      const pull = Math.max(0, drag.dy);
-      // paper doesn't stretch much: heavy resistance, a bit of strain
-      drag.ty = pull * 0.32;
-      drag.tx = drag.dx * 0.12;
-      drag.rot = base() + drag.dx * 0.1;
-      strip.style.transform = `translate(${drag.tx}px, ${drag.ty}px) rotate(${drag.rot}deg) scaleY(${1 + pull / 1400})`;
-      if (pull > TEAR_AT) {
-        const d = drag;
-        drag = null;
-        tear(i, { dx: d.tx, dy: d.ty, rot: d.rot });
-      }
-    });
-
-    const release = () => {
-      if (!drag || drag.i !== i) return;
-      const d = drag;
-      drag = null;
-      strip.classList.remove('dragging');
-      strip.style.transform = '';
-      if (Math.hypot(d.dx, d.dy) < 6 && performance.now() - d.t0 < 500) tear(i);
-    };
-    strip.addEventListener('pointerup', release);
-    strip.addEventListener('pointercancel', () => {
-      drag = null;
-      strip.classList.remove('dragging');
-      strip.style.transform = '';
+        if (pull > TEAR_AT) {
+          const a = samples[0];
+          const b = samples[samples.length - 1];
+          const dt = Math.max(1, b.t - a.t) / 1000;
+          const pose: Pose = {
+            x: Number(gsap.getProperty(strip, 'x')),
+            y: Number(gsap.getProperty(strip, 'y')),
+            rot: Number(gsap.getProperty(strip, 'rotation')),
+            vx: (b.x - a.x) / dt,
+            vy: (b.y - a.y) / dt,
+          };
+          this.endDrag(new PointerEvent('pointerup'));
+          dragging = false;
+          tear(i, pose);
+        }
+      },
+      onRelease() {
+        dragging = false;
+        if (torn.has(i)) return;
+        // springs back up against the perforation
+        gsap.to(strip, {
+          x: rest[i].x,
+          y: 0,
+          rotation: rest[i].rot,
+          scaleY: 1,
+          duration: reduceMotion ? 0 : 0.9,
+          ease: 'elastic.out(1.1, 0.35)',
+        });
+      },
+      onClick() {
+        tear(i);
+      },
     });
 
     // keyboard (Enter / Space) arrives as a click with detail 0
@@ -976,32 +1020,26 @@ const stickers = [
     });
 
     strip.addEventListener('pointerenter', (e) => {
-      if (reduceMotion || drag || e.pointerType !== 'mouse') return;
+      if (reduceMotion || dragging || e.pointerType !== 'mouse' || torn.has(i)) return;
       const r = strip.getBoundingClientRect();
-      const dir = e.clientX < r.left + r.width / 2 ? 1 : -1; // swing away from the cursor
-      for (let d = -2; d <= 2; d++) {
-        const j = i + d;
-        if (j < 0 || j >= N || torn.has(j)) continue;
-        const s = stripOf(j);
-        s.style.setProperty('--amp', String([1, 0.45, 0.18][Math.abs(d)] * dir));
-        s.style.setProperty('--delay', `${Math.abs(d) * 45}ms`);
-        s.classList.remove('ruffle');
-        void s.offsetWidth;
-        s.classList.add('ruffle');
-      }
+      ruffle(i, e.clientX < r.left + r.width / 2 ? 1 : -1); // swing away from the cursor
     });
-    strip.addEventListener('animationend', () => strip.classList.remove('ruffle'));
+
+    return drag;
   });
 
   /* ---------------- polling ---------------- */
   let onScreen = false;
-  new IntersectionObserver(([entry]) => {
-    onScreen = entry.isIntersecting;
-    if (onScreen) refresh();
-  }, { rootMargin: '200px' }).observe(flyer);
+  new IntersectionObserver(
+    ([entry]) => {
+      onScreen = entry.isIntersecting;
+      if (onScreen) refresh();
+    },
+    { rootMargin: '200px' },
+  ).observe(flyer);
 
   window.setInterval(() => {
-    if (onScreen && !document.hidden && !drag) refresh();
+    if (onScreen && !document.hidden && !dragging) refresh();
   }, 4000);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && onScreen) refresh();

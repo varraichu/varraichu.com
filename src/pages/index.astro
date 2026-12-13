@@ -3,13 +3,19 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteNav from '../components/SiteNav.astro';
 import Hero from '../components/Hero.astro';
 import ProjectRing from '../components/ProjectRing.astro';
-import SiteFooter from '../components/SiteFooter.astro';
 
 const experience = [
   { what: 'Associate Software Engineer, GoSaaS', when: '2025–now' },
   { what: 'Contract Software Engineer, Pakistan Air Quality Initiative', when: '2026' },
   { what: 'Product Development Intern, Intagleo Systems', when: '2024' },
   { what: 'Teaching Assistant, LUMS (CS100, CS331)', when: '2023–24' },
+];
+const contact = [
+  { what: 'Email', detail: 'qasimanwarv5@gmail.com', href: 'mailto:qasimanwarv5@gmail.com' },
+  { what: 'LinkedIn', detail: '/in/qasim-anwar', href: 'https://www.linkedin.com/in/qasim-anwar/' },
+  { what: 'GitHub', detail: 'varraichu', href: 'https://github.com/varraichu' },
+  { what: 'Instagram', detail: '@varraichu.png', href: 'https://www.instagram.com/varraichu.png/' },
+  { what: 'CV', detail: 'PDF', href: '/cv/QasimAnwar_CV.pdf' },
 ];
 const research = [
   { what: 'Sha’oor, HCI course project. Interviews, thematic analysis and usability tests; teammates extended it into an ACM IDC 2025 paper', when: '2024' },
@@ -76,9 +82,31 @@ const research = [
         <p class="more"><a href="/cv/QasimAnwar_CV.pdf" target="_blank" rel="noopener">Full CV (PDF) ↗</a></p>
       </div>
     </section>
+
+    <section id="contact" class="block" aria-labelledby="contact-label">
+      <h2 id="contact-label" class="label">Contact</h2>
+      <div class="body">
+        <p class="lede">Open to work.</p>
+        <ul class="rows contact">
+          {
+            contact.map((r) => (
+              <li>
+                <a href={r.href} {...(r.href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener' })}>
+                  <span>{r.what}</span>
+                  <span class="mute">{r.detail}</span>
+                  <span class="mute year">↗</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
   </main>
 
-  <SiteFooter />
+  <footer class="foot">
+    <span class="mute">© {new Date().getFullYear()} Qasim Anwar</span>
+  </footer>
 </BaseLayout>
 
 <style>
@@ -144,6 +172,12 @@ const research = [
     color: var(--mute);
     margin: 2.2em 0 0.5em;
   }
+  .lede {
+    margin: 0 0 1.2em;
+  }
+  .foot {
+    padding: 0 var(--gutter) var(--gutter);
+  }
 
   @media (max-width: 760px) {
     .block {
@@ -154,6 +188,14 @@ const research = [
     }
     .rows a .mute:not(.year) {
       display: none;
+    }
+    /* Contact rows keep the handle on phones: it's the point of the row. */
+    .rows.contact a {
+      grid-template-columns: 5.5em minmax(0, 1fr) auto;
+    }
+    .rows.contact a .mute:not(.year) {
+      display: block;
+      overflow-wrap: anywhere;
     }
     .rows li {
       grid-template-columns: minmax(0, 1fr) auto;

@@ -1,0 +1,177 @@
+---
+title: "Tiny Trove: an online store for one-of-a-kind baby clothes"
+slug: tiny-trove
+summary: "I designed the brand and Shopify store for Tiny Trove, a Pakistani baby clothing shop where nearly every piece is one of a kind."
+year: 2026
+timeline: "Oct 2026 · about 1 week, with updates in Dec"
+role: "Brand designer and UX lead"
+type: client
+client: "Tiny Trove"
+platforms: [web, mobile]
+stack: [Shopify, Liquid, Horizon theme, Node.js, Python]
+links:
+  live: https://www.tinytrovepk.com
+tags: [ux, branding, ecommerce, shopify]
+readingTime: 2
+status: draft
+
+thumbnail: /case-studies/tiny-trove/media/thumbnail.gif
+thumbnailStill: /case-studies/tiny-trove/media/thumbnail.webp
+hero: /case-studies/tiny-trove/media/00-hero.gif
+heroVideo: /case-studies/tiny-trove/media/00-hero.mp4                # 60 fps MP4, primary; the GIF is the fallback
+thumbnailVideo: /case-studies/tiny-trove/media/thumbnail.mp4
+
+brand:
+  palette:
+    background: "#F8F2E6"
+    text: "#4F2E28"
+    accent: "#812518"
+    accent2: "#C6DBEA"
+  fonts: [Satoshi, Fraunces]
+  assets:
+    - { file: /case-studies/tiny-trove/brand/logo.svg,                kind: logo }
+    - { file: /case-studies/tiny-trove/brand/wordmark-horizontal.svg, kind: logo }
+    - { file: /case-studies/tiny-trove/brand/mascot-cat.svg,          kind: mascot }
+    - { file: /case-studies/tiny-trove/brand/mascot-dog.svg,          kind: mascot }
+    - { file: /case-studies/tiny-trove/brand/mascot-bear.svg,         kind: mascot }
+    - { file: /case-studies/tiny-trove/brand/mascot-frog.svg,         kind: mascot }
+    - { file: /case-studies/tiny-trove/brand/mascot-monkey.svg,       kind: mascot }
+    - { file: /case-studies/tiny-trove/brand/pattern-mascots.svg,     kind: pattern }
+    - { file: /case-studies/tiny-trove/brand/squiggle-wave.svg,       kind: illustration }
+    - { file: /case-studies/tiny-trove/brand/squiggle-loop.svg,       kind: illustration }
+    - { file: /case-studies/tiny-trove/brand/squiggle-zig.svg,        kind: illustration }
+---
+
+<CaseHero src="/case-studies/tiny-trove/media/00-hero.gif" video="/case-studies/tiny-trove/media/00-hero.mp4" still="/case-studies/tiny-trove/media/00-hero.webp" alt="The Tiny Trove home page in a browser window: the headline 'Little clothes, made to be treasured' and a Shop Now button above a clothesline of baby clothes. The view pushes in on one garment as it drifts and sways from its wooden peg, then eases back out." />
+
+<Sprinkle src="/case-studies/tiny-trove/brand/pattern-mascots.svg" placement="hero-backdrop" />
+
+**At a glance.** Tiny Trove is a Pakistani baby clothing shop built around handpicked pieces, often with only one or two available in each size. I shaped its brand and Shopify store around that reality. The shop launched with 34 products and now lists 39. [Add orders or sales since launch to show what changed commercially.]
+
+## Problem
+
+<Sprinkle src="/case-studies/tiny-trove/brand/mascot-cat.svg" placement="margin-left" size="sm" />
+
+Tiny Trove began when its founder, looking for good clothes for her newborn son, decided to handpick the pieces herself. Many styles came in just one or two per size. But the shop's stock lived in a spreadsheet, and mothers often messaged to ask what was available. [Add how orders were taken and tracked before the website.]
+
+That limited stock shaped the experience: sold out was a normal part of shopping, not an edge case. I wanted the site to make availability clear without giving the owner a new system to manage. I stayed within Shopify's Horizon theme so she could keep editing it herself.
+
+![The first branded home page: the headline is set across a jacket and pants, and a band of mascot faces runs along the bottom.](/case-studies/tiny-trove/media/01-problem-before-desktop.webp)
+*The first branded pass: the headline runs across the clothes, and a mascot band slides along the bottom.*
+
+## Key decisions
+
+### 1. Sell by age, and show ages as plain text
+
+Parents think in ages, not numeric labels like “80”, so I showed sizes as age ranges. Filled pills crowded the buying area beside quantity and Add to cart. I changed them to text, with the selected age in bold and unavailable ages crossed out. The main action now has room to stand out, though the size choices look less like buttons and are less obvious as tap targets.
+
+<BeforeAfter
+  before="/case-studies/tiny-trove/media/02-ages-before-desktop.webp"
+  after="/case-studies/tiny-trove/media/02-ages-after-desktop.webp"
+  alt="Before: the Coco Cub buy box with ages as filled maroon and outlined pills above a quantity pill and Add to cart. After: the Bunny Hop buy box with ages as a row of text, the selected one bold and underlined, a bold price and a Description label."
+/>
+*Before: ages as filled pills (Coco Cub). After: ages as text, price in bold (Bunny Hop).*
+
+### 2. Swap the moving pattern for a clothesline
+
+The moving mascot strip made scrolling feel choppy, so I removed it. The page became calmer but too still. I replaced it with a clothesline of ten real garments, each hanging from its highest point and swaying as it moves. The motion now comes from the products themselves. It is still animation, so it stops for visitors who prefer reduced motion.
+
+<BeforeAfter
+  before="/case-studies/tiny-trove/media/03-home-before-desktop.webp"
+  after="/case-studies/tiny-trove/media/03-home-after-desktop.webp"
+  alt="Before: the home page hero with a product photo of a jacket and pants on the left and the headline on the right. After: a centred serif headline and Shop Now button above a clothesline of pegged clothes on a warm beige page."
+/>
+*Before: a product photo beside the headline. After: the headline over the clothesline, on Tiny Beige.*
+
+<Sprinkle src="/case-studies/tiny-trove/brand/squiggle-wave.svg" placement="section-break" size="md" />
+
+### 3. Make pairs borrow their stock from their pieces
+
+Discounted pairs share their garments with individual listings. A separate stock count could let the same piece sell twice, so I made each pair a bundle whose availability depends on both garments. If either sells out, the pair does too. A test sale exposed a tracking bug before launch. This takes more setup per pair, but protects the shop's limited stock.
+
+<Gallery>
+
+  ![The Twice as Sweet pair page during the test: both pieces in stock, with an active Add to cart button.](/case-studies/tiny-trove/media/04-pair-instock-desktop.webp)
+
+  ![The Toast for Two pair page after one of its pieces was set to zero: a faded Sold out button.](/case-studies/tiny-trove/media/04-pair-soldout-desktop.webp)
+
+</Gallery>
+*The oversell test: Twice as Sweet stays available; Toast for Two sells out with its piece.*
+
+## Solution
+
+The home page has one clear next step: Shop Now. Shop all brings the collection together on one page, with prices easy to scan. Sold-out pieces remain visible but muted, showing the range without suggesting they are still available.
+
+On each product page, parents choose an age and can open a size guide without leaving. The quantity control checks stock and explains the limit when only one remains: “Sorry, you can't order more. Only 1 left.”
+
+The owner keeps using her spreadsheet. Scripts preview changes before syncing, then check the store against the sheet. [Add how often the sheet is updated and who runs the sync.]
+
+<Gallery>
+
+  ![The Shop all page on desktop: a grid of baby clothes on white cards with thin brown borders, names and bold prices.](/case-studies/tiny-trove/media/05-solution-grid-desktop.webp)
+
+  <FeatureGif src="/case-studies/tiny-trove/media/06-clothesline-phone.gif" video="/case-studies/tiny-trove/media/06-clothesline-phone.mp4" still="/case-studies/tiny-trove/media/06-clothesline-phone.webp" alt="The home page on a phone: the view moves from the headline down to the clothesline and follows one pair of pants as it drifts, with a ring drawn around the peg it hangs from." />
+
+  <FeatureGif src="/case-studies/tiny-trove/media/05-solution-sizechart-phone.gif" video="/case-studies/tiny-trove/media/05-solution-sizechart-phone.mp4" still="/case-studies/tiny-trove/media/05-solution-sizechart-phone.webp" alt="A tap on Size guide opens the size chart over the product page on a phone. A line runs from the picked age, 6 to 12 months, to the matching row of the chart, the view zooms into that row, and the popup closes." />
+
+  <FeatureGif src="/case-studies/tiny-trove/media/05-solution-stock-limit-desktop.gif" video="/case-studies/tiny-trove/media/05-solution-stock-limit-desktop.mp4" still="/case-studies/tiny-trove/media/05-solution-stock-limit-desktop.webp" alt="A cursor presses plus on the quantity picker for the only 6 to 12 months Coco Cub left. The view zooms in as the message 'Sorry, you can't order more. Only 1 left.' appears, and 'Only 1 left' is underlined." />
+
+</Gallery>
+*Shop all, the clothesline on a phone, the size chart matched to the picked age, and the picker refusing a second Coco Cub.*
+
+## Outcome
+
+<Sprinkle src="/case-studies/tiny-trove/brand/mascot-bear.svg" placement="margin-right" size="sm" />
+
+- **Launched in October 2026** with 34 products across 6 categories. The store now lists 39.
+- **One stock source**: the owner continues to update the spreadsheet she already used, and scripts sync those changes to Shopify.
+- **Commercial result**: [Add orders and sales since launch.]
+- **Owner perspective**: [Add a short, approved quote and attribution.]
+
+**Next:** observe a few mothers shopping on their phones and see where they pause or need help. I would start with the cart, which currently shows only three items on a laptop. [Confirm whether this is also a limitation on mobile.]
+
+<details>
+<summary>Process notes: choices, reversals and implementation</summary>
+
+**What I tried, and why I changed course**
+- Custom hero, values and story sections felt unlike Tiny Trove, so I returned to Horizon's layouts and branded them with colour, type and copy.
+- A hand-drawn frame competed with the clothes. I replaced it with a thin brown border.
+- A beige navigation bar split the page into bands, so I removed it.
+- Compact cart rows felt less clear than Shopify's standard layout. I reverted, leaving the hidden-items issue for a future pass.
+- An Add button on every card crowded the photos. It now appears on hover with a closer product view, keeping the grid quieter but making the action less visible on touch screens.
+
+<BeforeAfter
+  before="/case-studies/tiny-trove/media/p2-card-button-before-desktop.webp"
+  after="/case-studies/tiny-trove/media/p2-card-button-after-desktop.webp"
+  alt="Before: a row of product cards, each with an Add pill on its photo. After: plain cards, with only the hovered Bunny Hop card showing a close-up and an Add to cart pill."
+/>
+*Before: Add on every card. After: one close-up and Add to cart, on hover only.*
+
+- Some footer mascots overlapped links. I reduced the group to five and moved them into empty space.
+
+<BeforeAfter
+  before="/case-studies/tiny-trove/media/p1-footer-before-desktop.webp"
+  after="/case-studies/tiny-trove/media/p1-footer-after-desktop.webp"
+  alt="Before: the dark brown footer with many mascot faces, some overlapping the divider and the Terms link. After: the same footer with five small mascots in empty space and no divider."
+/>
+*Before: mascots over the text. After: five mascots, clear of every link.*
+
+- Our Story moved from text, to collage, to clothesline, to real photos. The clothesline worked better on the home page; real photos gave the story its own space.
+
+**What changed in the interface**
+| What | Before | After |
+| --- | --- | --- |
+| Shop all pages | 2 (infinite scroll) | 1 (48 per page, all 39 products) |
+| Product name on product page | 32 px bold | 20 px regular |
+| Price on product page | 14 px regular | 20 px bold |
+| Pieces on the clothesline before it repeats | 5 | 10 |
+
+**Implementation choices**
+- The old pattern animated `background-position`; the clothesline uses `transform` to avoid repainting every frame. Reduced-motion settings stop the animation.
+- Stock sync matches products by SKU and previews changes first. Pair products are bundles, with stock held on the individual garments.
+- I removed backgrounds from about 120 photos with BiRefNet and a guided filter to preserve cream fabric.
+- A card's Add button stayed visible when focus returned from the age popup. It now hides on mouse leave but remains available to keyboard users.
+
+</details>
+
+<Sprinkle src="/case-studies/tiny-trove/brand/pattern-mascots.svg" placement="page-footer" />

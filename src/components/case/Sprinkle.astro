@@ -1,0 +1,94 @@
+---
+/**
+ * Brand illustrations scattered through a case study.
+ * - margin-left / margin-right: floats in the page margin and drifts on scroll.
+ * - section-break: centred between sections, bobbing gently.
+ * - hero-backdrop / page-footer: a pattern band that slides sideways forever.
+ */
+interface Props {
+  src: string;
+  placement: 'hero-backdrop' | 'margin-left' | 'margin-right' | 'section-break' | 'page-footer';
+  size?: 'sm' | 'md' | 'lg';
+}
+const { src, placement, size = 'md' } = Astro.props;
+const band = placement === 'hero-backdrop' || placement === 'page-footer';
+---
+
+{
+  band ? (
+    <div class="band" aria-hidden="true" style={`--tile:url("${src}")`} />
+  ) : (
+    <div class:list={['sprinkle', placement, size]} aria-hidden="true">
+      <img src={src} alt="" loading="lazy" data-drift={placement === 'section-break' ? undefined : ''} />
+    </div>
+  )
+}
+
+<style>
+  .band {
+    height: clamp(64px, 9vw, 120px);
+    margin-block: clamp(2rem, 6vw, 5rem);
+    margin-inline: calc(50% - 50vw);
+    background: var(--tile) repeat-x 0 50% / auto 100%;
+    animation: slide 40s linear infinite;
+  }
+  @keyframes slide {
+    to {
+      background-position-x: -1200px;
+    }
+  }
+
+  .sprinkle {
+    pointer-events: none;
+  }
+  .sprinkle img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .sm {
+    width: clamp(64px, 8vw, 120px);
+  }
+  .md {
+    width: clamp(96px, 13vw, 200px);
+  }
+  .lg {
+    width: clamp(140px, 18vw, 280px);
+  }
+  /* Out in the margins beside the reading column. */
+  .margin-left,
+  .margin-right {
+    position: absolute;
+    z-index: 0;
+  }
+  .margin-left {
+    left: calc(50% - min(46vw, 640px));
+    rotate: -8deg;
+  }
+  .margin-right {
+    right: calc(50% - min(46vw, 640px));
+    rotate: 9deg;
+  }
+  .section-break {
+    margin: clamp(2rem, 6vw, 4rem) auto;
+    animation: bob 4s ease-in-out infinite;
+  }
+  @keyframes bob {
+    50% {
+      translate: 0 -10px;
+      rotate: 4deg;
+    }
+  }
+  @media (max-width: 1100px) {
+    .margin-left,
+    .margin-right {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .band,
+    .section-break {
+      animation: none;
+    }
+  }
+</style>

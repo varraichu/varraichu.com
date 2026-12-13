@@ -1,0 +1,146 @@
+---
+/**
+ * Before / after. Same-shaped pairs get a drag slider (a native range input,
+ * so it works with keys and touch); differently shaped pairs sit side by side.
+ */
+import { sizeOf, isPhone } from '../../lib/media-size';
+
+interface Props {
+  before: string;
+  after: string;
+  alt: string;
+}
+const { before, after, alt } = Astro.props;
+const [b, a] = await Promise.all([sizeOf(before), sizeOf(after)]);
+const sameShape = Math.abs(b.width / b.height - a.width / a.height) < 0.03;
+const phone = isPhone(after, a);
+---
+
+{
+  sameShape ? (
+    <figure class:list={['ba', 'reveal', { phone }]} data-ba style={`--pos:50%;--ar:${a.width / a.height}`}>
+      <div class="frame" style={`aspect-ratio:${a.width}/${a.height}`}>
+        <img src={before} alt="" width={b.width} height={b.height} loading="lazy" draggable="false" />
+        <img class="after" src={after} alt="" width={a.width} height={a.height} loading="lazy" draggable="false" />
+        <span class="tag tag-b">Before</span>
+        <span class="tag tag-a">After</span>
+        <span class="handle" aria-hidden="true" />
+        <input type="range" min="0" max="100" value="50" aria-label={`Compare before and after. ${alt}`} />
+      </div>
+    </figure>
+  ) : (
+    <figure class="pair reveal" aria-label={alt}>
+      <div>
+        <img src={before} alt="" width={b.width} height={b.height} loading="lazy" />
+        <span class="label">Before</span>
+      </div>
+      <div>
+        <img src={after} alt="" width={a.width} height={a.height} loading="lazy" />
+        <span class="label">After</span>
+      </div>
+    </figure>
+  )
+}
+
+<style>
+  .ba,
+  .pair {
+    margin: 0;
+  }
+  .ba {
+    width: min(100%, 82svh * var(--ar));
+    margin-inline: auto;
+  }
+  .pair img {
+    max-height: 70svh;
+    object-fit: contain;
+  }
+  .phone {
+    max-width: 380px;
+    margin-inline: auto;
+  }
+  .frame {
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+    background: color-mix(in srgb, var(--cs-ink) 6%, transparent);
+  }
+  .frame img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .after {
+    clip-path: inset(0 0 0 var(--pos));
+  }
+  .handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos);
+    width: 2px;
+    margin-left: -1px;
+    background: var(--cs-accent);
+    pointer-events: none;
+  }
+  .handle::after {
+    content: '↔';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 2.6em;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: var(--cs-accent);
+    color: var(--cs-bg);
+  }
+  .tag {
+    position: absolute;
+    top: 0.6em;
+    padding: 0.15em 0.5em;
+    background: var(--cs-bg);
+    color: var(--cs-ink);
+    pointer-events: none;
+  }
+  .tag-b {
+    left: 0.6em;
+  }
+  .tag-a {
+    right: 0.6em;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+  .frame:has(input:focus-visible) .handle::after {
+    outline: 2px solid var(--cs-ink);
+    outline-offset: 2px;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    align-items: end;
+  }
+  .pair img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .label {
+    display: block;
+    margin-top: 0.4em;
+    opacity: 0.7;
+  }
+</style>

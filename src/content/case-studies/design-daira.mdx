@@ -1,0 +1,177 @@
+---
+title: "Design Daira: a playful home and a walk-through archive for Pakistan's creatives"
+slug: design-daira
+summary: "I designed and built Design Daira's site, then rebuilt its illustrated archive after testing showed visitors loved it but couldn't use it."
+year: 2026
+timeline: "Aug–Nov 2026 · archive fixes and submissions in 5 days"
+role: "Design engineer: Figma design and the full build"
+type: community
+platforms: [web, mobile]
+stack: [Figma, Next.js, GSAP, Tailwind CSS, Sanity]
+links:
+  live: https://www.designdaira.com
+  archive: https://www.designdaira.com/archive
+  film: https://www.instagram.com/p/Df1_8pluFq0/
+credits: "Archive illustrations by my friend and teammate, Fatima Zahid. Characters by Silvat. Stickers by Izzah. Posters, design and build by me."
+tags: [ux, interaction-design, hci, community, motion]
+readingTime: 3
+status: draft
+
+thumbnail: /case-studies/design-daira/media/thumbnail.gif
+thumbnailVideo: /case-studies/design-daira/media/thumbnail.mp4
+thumbnailStill: /case-studies/design-daira/media/thumbnail.webp
+hero: /case-studies/design-daira/media/00-hero.gif
+heroVideo: /case-studies/design-daira/media/00-hero.mp4
+
+brand:
+  palette:
+    background: "#FFECB7"
+    text: "#2E269F"
+    accent: "#8931C3"
+    accent2: "#8CC468"
+    extra: "#FF0044"
+  fonts: [Blur, Bree Serif]
+  assets:
+    - { file: /case-studies/design-daira/brand/logo.svg,            kind: logo }
+    - { file: /case-studies/design-daira/brand/logo-day.svg,        kind: logo }
+    - { file: /case-studies/design-daira/brand/glyph-daira.svg,     kind: mark }
+    - { file: /case-studies/design-daira/brand/pattern-daira.svg,   kind: pattern }
+    - { file: /case-studies/design-daira/brand/icon-lotus.svg,      kind: icon }
+    - { file: /case-studies/design-daira/brand/cover-music.svg,     kind: icon }
+    - { file: /case-studies/design-daira/brand/peacock-lawn.webp,   kind: illustration }
+    - { file: /case-studies/design-daira/brand/peacock-lawn.png,    kind: illustration }
+    - { file: /case-studies/design-daira/brand/peacock-stair.webp,  kind: illustration }
+    - { file: /case-studies/design-daira/brand/peacock-stair.png,   kind: illustration }
+    - { file: /case-studies/design-daira/brand/gazebo.webp,         kind: illustration }
+    - { file: /case-studies/design-daira/brand/gazebo.png,          kind: illustration }
+    - { file: /case-studies/design-daira/brand/fountain.webp,       kind: illustration }
+    - { file: /case-studies/design-daira/brand/fountain.png,        kind: illustration }
+---
+
+<CaseHero src="/case-studies/design-daira/media/00-hero.gif" video="/case-studies/design-daira/media/00-hero.mp4" still="/case-studies/design-daira/media/00-hero.webp" alt="The archive's painted garden by day. The view closes in on the archway as a cursor taps it, then moves through the painted layers into the inner courtyard." />
+
+<Sprinkle src="/case-studies/design-daira/brand/pattern-daira.svg" placement="hero-backdrop" />
+
+**At a glance.** Design Daira is a place for Pakistan's creatives to find each other and share work. I designed and built its walk-through archive, then made it easier to explore.
+
+*Archive illustrations by my friend and teammate, Fatima Zahid. Characters by Silvat. Stickers by Izzah. Posters, design and build by me.*
+
+## Problem
+
+<Sprinkle src="/case-studies/design-daira/brand/peacock-stair.webp" placement="margin-left" size="sm" />
+
+Creative work in Pakistan can be hard to make a living from and is not always taken seriously. Design Daira needed to feel like a place where that work belonged, so I chose a playful world over a portfolio directory. Fatima painted an explorable garden.
+
+In tests with 7 to 8 people, visitors praised the opening animation but could not tell what to tap or swipe. Navigation was scattered across four areas.
+
+![A gallery room from October: a dropdown at the top, a back button on the left, a toggle on the right, search at the bottom, and posters labelled with file names.](/case-studies/design-daira/media/01-problem-room-before-desktop.webp)
+*The tested room: controls on four edges, with file names instead of credits.*
+
+## Key decisions
+
+### 1. Let the logo lead people home
+
+The logo gets the first screen, then shrinks into the navigation on scroll. It avoids another control, but puts identity before content.
+
+<FeatureGif src="/case-studies/design-daira/media/02-logo-to-nav-desktop.gif" video="/case-studies/design-daira/media/02-logo-to-nav-desktop.mp4" still="/case-studies/design-daira/media/02-logo-to-nav-desktop.webp" alt="The homepage scrolls and the large cream Daira logo shrinks. The view follows it up into the centre of the green nav capsule, then it grows back on the way up." />
+*The logo starts as the welcome, then becomes the home button.*
+
+<Sprinkle src="/case-studies/design-daira/brand/glyph-daira.svg" placement="section-break" size="md" />
+
+### 2. Explain the interaction where it happens
+
+People missed the swipe interaction and the archive's purpose. I added a short explanation, wall arrows and a first-visit hint. A help button interrupted exploration, so I replaced it with a map glow.
+
+<FeatureGif src="/case-studies/design-daira/media/03-tap-cue-desktop.gif" video="/case-studies/design-daira/media/03-tap-cue-desktop.mp4" still="/case-studies/design-daira/media/03-tap-cue-desktop.webp" alt="Close on the map painting in the inner courtyard. It glows above the line 'Tap the map to begin your tour', a cursor taps it, and the view starts into the map." />
+*The map shows you where to begin, without another help screen.*
+
+### 3. Give navigation one home
+
+Controls were scattered, and the map cropped room names on phones. I grouped them in one row and put the desktop's 10-room list beneath the mobile map. Room names are readable, but the artwork gets only half the phone screen.
+
+<BeforeAfter
+  before="/case-studies/design-daira/media/04-phone-map-before-phone.webp"
+  after="/case-studies/design-daira/media/04-phone-map-after-phone.webp"
+  alt="Two phone screens of the archive map. Before: 'Please choose a gallery section' with labels cut off at the edges. After: the map above a list of rooms with Painting & Illustration selected."
+/>
+*The room list stays readable on a phone, even when the map gets smaller.*
+
+### 4. Make room for work that is real
+
+Testers found the piece page plain and questioned what a credit should include. I defined the credit format, then removed placeholder posters that implied work was already there. Each wall now ends with an empty frame inviting submissions. The rooms look less full, but the invitation is honest.
+
+<FeatureGif src="/case-studies/design-daira/media/05-empty-frame-phone.gif" video="/case-studies/design-daira/media/05-empty-frame-phone.mp4" still="/case-studies/design-daira/media/05-empty-frame-phone.webp" alt="On a phone, a finger swipes along a gallery wall past two artworks to a dashed empty frame reading 'This spot is empty'. A tap opens the Submit your work form, then it closes." />
+*An empty frame makes the next step clear: share your work.*
+
+## Solution
+
+<Sprinkle src="/case-studies/design-daira/brand/icon-lotus.svg" placement="margin-right" size="sm" />
+
+Silvat's four characters lead into a quiz. Izzah's draggable newsletter stickers slide aside when someone types an email. The quiz ends with a card cascade inspired by Windows Solitaire.
+
+The archive leads from a painted garden to a courtyard, map and one of 10 rooms. Each piece has a page and credit. Anyone can submit work for the team to review. The rooms give community work a place to live.
+
+<Gallery>
+  ![The homepage on desktop: the large Design Daira logo in green and cream on purple, under the green nav capsule.](/case-studies/design-daira/media/06-solution-home-desktop.webp)
+  ![The archive map at night: a deep blue panel listing the rooms on the left, the lit painted campus on the right.](/case-studies/design-daira/media/06-solution-map-desktop.webp)
+  ![A piece page on a phone: 'The Hours at Home', a painting above its title and artist credit.](/case-studies/design-daira/media/06-solution-piece-phone.webp)
+</Gallery>
+*One visual language, from home to archive.*
+
+<Gallery>
+  <FeatureGif src="/case-studies/design-daira/media/07-quiz-solitaire-phone.gif" video="/case-studies/design-daira/media/07-quiz-solitaire-phone.mp4" still="/case-studies/design-daira/media/07-quiz-solitaire-phone.webp" alt="On a phone, a tap on Submit sends the four character cards bouncing down a red screen, leaving trails, before the result 'The Artist, Noorie!' appears." />
+  <FeatureGif src="/case-studies/design-daira/media/08-stickers-drag-desktop.gif" video="/case-studies/design-daira/media/08-stickers-drag-desktop.mp4" still="/case-studies/design-daira/media/08-stickers-drag-desktop.webp" alt="Close on the red newsletter section. A cursor drags a bottle sticker as its corner peels, then clicks the email field. The stickers slide away and return on click out." />
+</Gallery>
+*A playful quiz and stickers that make room for typing.*
+
+## Outcome
+
+<Sprinkle src="/case-studies/design-daira/brand/logo-day.svg" placement="margin-right" size="sm" />
+
+- **31 of 31**: everyone at our first creative mixer (6 Sep 2026) finished the quiz.
+- **16 of 20**: testing issues fixed. One could not be reproduced; three were not built.
+- **7 pieces in 4 rooms**: community work added four weeks after launch on 14 Nov.
+- **Shared in person**: Fatima and I presented the project at a show-and-tell. The [walkthrough film](https://www.instagram.com/p/Df1_8pluFq0/) is on Instagram.
+- [Add visit numbers when Vercel Web Analytics is enabled.]
+
+A beautiful map can still leave people lost. Play works when it gives people a reason and a way to take part.
+
+**Next:** test on real iPhones and address the homepage issues from the study.
+
+<details>
+<summary>Process notes: decisions, measurements and implementation</summary>
+
+**A few things I reconsidered**
+
+I tried a help panel before settling on the map cue. It answered questions, but pulled attention away from the place people were trying to explore.
+
+![The inner courtyard with an open help panel explaining how the screen works.](/case-studies/design-daira/media/p1-help-button-desktop.webp)
+*The help panel explained the interface, but interrupted the tour.*
+
+I also explored splitting rooms into floors and sub-galleries. I dropped that structure in favour of one room per discipline, with an "Includes" list to explain what belongs there. For music, film and PDFs, I considered illustrated objects and a 3D version, then chose simpler players. A side panel on every screen was another route I tested and removed. The piece page and calm-mode icon also changed as I worked out what information and controls mattered most.
+
+![The very first prototype on a phone: a Welcome screen with a Begin your tour button.](/case-studies/design-daira/media/p2-first-prototype-phone.webp)
+*The first phone prototype, before testing.*
+
+{/* TODO(Qasim): the Figma frame (node 367-34028) goes here once you sign in to the Figma connector or drop a PNG into brand/_inbox/. */}
+
+**Measured**
+
+| What | Before | After |
+| --- | --- | --- |
+| Garden load, iPhone size, slow 4G | 16.6 s | 9.8 s |
+| Garden load, iPhone size, 4G | 5.19 s | 4.38 s |
+| Data fetched to open a large PDF | 19.9 MB | 4.4 MB |
+| Solitaire card art | 3.7 MB | 182 KB |
+
+**Under the hood**
+
+- I split the garden's wide painted layers into tiles so a phone can load the middle first.
+- Uploads go from the browser to a private bucket using a signed link. Short-lived signed redirects serve the files.
+- CMS approval changes the submission status. A signed webhook moves the files, keeping secrets out of the browser.
+- The Solitaire card cascade adapts an open-source remake of the Windows win screen, redrawn for the four cards at 256 px.
+
+</details>
+
+<Sprinkle src="/case-studies/design-daira/brand/peacock-lawn.webp" placement="page-footer" />
+<Sprinkle src="/case-studies/design-daira/brand/gazebo.webp" placement="page-footer" />

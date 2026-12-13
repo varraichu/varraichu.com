@@ -33,12 +33,7 @@ const cards = await Promise.all(
               <span class="media" style={`aspect-ratio:${p.thumb.width}/${p.thumb.height}`}>
                 <img src={p.poster} alt="" width={p.thumb.width} height={p.thumb.height} draggable="false" />
               </span>
-              <span class="cap">
-                <span>{p.title}</span>
-                <span class="meta">
-                  {p.discipline}, {p.year}
-                </span>
-              </span>
+              <span class="cap">{p.title}</span>
             </a>
           </li>
         ))
@@ -55,7 +50,6 @@ const cards = await Promise.all(
   </div>
 
   <a class="all" href="/projects">View all projects →</a>
-  <div class="cursor" aria-hidden="true"><span class="bubble"><span class="label">Spin</span></span></div>
 </section>
 
 <script>
@@ -180,48 +174,6 @@ const cards = await Promise.all(
   }
   .orb a:focus-visible {
     outline-offset: 4px;
-  }
-
-  /* Orange bubble that follows the mouse over the ring: "Spin" / "Open". */
-  /* GSAP moves .cursor; CSS sizes the .bubble inside, so the two never fight. */
-  .cursor {
-    position: fixed;
-    z-index: 20;
-    top: 0;
-    left: 0;
-    width: 0;
-    height: 0;
-    pointer-events: none;
-  }
-  .bubble {
-    position: absolute;
-    display: grid;
-    place-items: center;
-    width: 4.2em;
-    aspect-ratio: 1;
-    margin: -2.1em 0 0 -2.1em;
-    border-radius: 50%;
-    background: var(--accent);
-    color: #fff;
-    scale: 0;
-    transition: scale 200ms cubic-bezier(0.2, 0.75, 0.45, 1.1);
-  }
-  .work[data-cursor] .bubble {
-    scale: 1;
-  }
-  .work[data-cursor='open'] .bubble {
-    scale: 0.8;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .work[data-cursor] .stage,
-    .work[data-cursor] .orb a {
-      cursor: none;
-    }
-  }
-  @media not ((hover: hover) and (pointer: fine)) {
-    .cursor {
-      display: none;
-    }
   }
 
   @media (max-width: 700px) {

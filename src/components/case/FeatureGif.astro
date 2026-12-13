@@ -1,0 +1,50 @@
+---
+/**
+ * A looping clip (what the write-ups call a "gif"). Always the mp4: muted,
+ * looping, inline, and only playing while it's on screen (case-study.ts).
+ */
+import { sizeOf, stillFor, videoFor, isPhone } from '../../lib/media-size';
+
+interface Props {
+  src: string;
+  video?: string;
+  still?: string;
+  alt: string;
+}
+const { src, video, still, alt } = Astro.props;
+const poster = still ?? stillFor(src);
+const size = await sizeOf(poster);
+const phone = isPhone(src, size);
+---
+
+<figure class:list={['clip', 'reveal', { phone }]} style={`--ar:${size.width / size.height}`}>
+  <video
+    data-autoplay
+    src={video ?? videoFor(src)}
+    poster={poster}
+    width={size.width}
+    height={size.height}
+    muted
+    loop
+    playsinline
+    preload="none"
+    aria-label={alt}
+  ></video>
+</figure>
+
+<style>
+  .clip {
+    margin: 0;
+    width: min(100%, 82svh * var(--ar));
+    margin-inline: auto;
+  }
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: color-mix(in srgb, var(--cs-ink) 6%, transparent);
+  }
+  .phone {
+    max-width: 380px;
+  }
+</style>

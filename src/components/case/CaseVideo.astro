@@ -1,0 +1,71 @@
+---
+/** A demo film: landscape on wide screens, portrait on phones. Autoplays muted while on screen. */
+import { sizeOf } from '../../lib/media-size';
+
+interface Props {
+  src: string;
+  poster: string;
+  srcPortrait?: string;
+  posterPortrait?: string;
+  alt?: string;
+}
+const { src, poster, srcPortrait, posterPortrait, alt = '' } = Astro.props;
+const land = await sizeOf(poster);
+const port = posterPortrait ? await sizeOf(posterPortrait) : null;
+---
+
+<figure class="film reveal">
+  <video
+    class:list={['land', { 'has-port': !!srcPortrait }]}
+    data-autoplay
+    src={src}
+    poster={poster}
+    width={land.width}
+    height={land.height}
+    muted
+    loop
+    playsinline
+    preload="none"
+    aria-label={alt}></video>
+  {
+    srcPortrait && port && (
+      <video
+        class="port"
+        data-autoplay
+        src={srcPortrait}
+        poster={posterPortrait}
+        width={port.width}
+        height={port.height}
+        muted
+        loop
+        playsinline
+        preload="none"
+        aria-label={alt}
+      />
+    )
+  }
+</figure>
+
+<style>
+  .film {
+    margin: 0;
+  }
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .port {
+    display: none;
+    max-width: 380px;
+    margin-inline: auto;
+  }
+  @media (max-width: 640px) {
+    .land.has-port {
+      display: none;
+    }
+    .port {
+      display: block;
+    }
+  }
+</style>

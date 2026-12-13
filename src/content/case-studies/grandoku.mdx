@@ -1,0 +1,176 @@
+---
+title: "Grandoku: sudoku where the numbers are pictures"
+slug: grandoku
+summary: "A sudoku I designed and built where nine album covers replace the digits, rethinking notes, hints and highlighting for images."
+year: 2026
+timeline: "Oct 2026 · 2 days"
+role: "Solo designer and engineer"
+type: personal
+platforms: [web, mobile]
+stack: [React, TypeScript, Vite, Zustand, Web Workers]
+links:
+  live: https://grandoku.vercel.app/
+  repo: https://github.com/varraichu/Grandoku
+tags: [interaction-design, game, motion, react]
+readingTime: 2
+status: draft
+
+thumbnail: /case-studies/grandoku/media/thumbnail.gif
+thumbnailVideo: /case-studies/grandoku/media/thumbnail.mp4
+thumbnailStill: /case-studies/grandoku/media/thumbnail.webp
+hero: /case-studies/grandoku/media/00-hero.gif
+heroVideo: /case-studies/grandoku/media/00-hero.mp4
+
+video:
+  landscape: /case-studies/grandoku/media/08-demo-video-landscape.mp4
+  landscapePoster: /case-studies/grandoku/media/08-demo-video-landscape.webp
+  portrait: /case-studies/grandoku/media/08-demo-video-vertical.mp4
+  portraitPoster: /case-studies/grandoku/media/08-demo-video-vertical.webp
+
+brand:
+  palette:
+    background: "#EAE5D9"
+    text: "#101820"
+    accent: "#DC658D"
+    accent2: "#65CADC"
+  fonts: [Integral CF, Annabelle JF, Helvetica Neue]
+  assets:
+    - { file: /case-studies/grandoku/brand/ring.svg,                 kind: icon }
+    - { file: /case-studies/grandoku/brand/pattern-tattoos.webp,     kind: pattern }
+    - { file: /case-studies/grandoku/brand/pattern-tattoos.png,      kind: pattern }
+    - { file: /case-studies/grandoku/brand/pattern-swatches.svg,     kind: pattern }
+    - { file: /case-studies/grandoku/brand/tattoo-clouds.webp,       kind: illustration }
+    - { file: /case-studies/grandoku/brand/tattoo-clouds.png,        kind: illustration }
+    - { file: /case-studies/grandoku/brand/tattoo-h2gkmo.webp,       kind: illustration }
+    - { file: /case-studies/grandoku/brand/tattoo-h2gkmo.png,        kind: illustration }
+    - { file: /case-studies/grandoku/brand/tattoo-heart.webp,        kind: illustration }
+    - { file: /case-studies/grandoku/brand/tattoo-heart.png,         kind: illustration }
+    - { file: /case-studies/grandoku/brand/tattoo-japanese.webp,     kind: illustration }
+    - { file: /case-studies/grandoku/brand/tattoo-japanese.png,      kind: illustration }
+    - { file: /case-studies/grandoku/brand/tattoo-leaves.webp,       kind: illustration }
+    - { file: /case-studies/grandoku/brand/tattoo-leaves.png,        kind: illustration }
+    - { file: /case-studies/grandoku/brand/tattoo-moon.webp,         kind: illustration }
+    - { file: /case-studies/grandoku/brand/tattoo-moon.png,          kind: illustration }
+    - { file: /case-studies/grandoku/brand/tattoo-saturn.webp,       kind: illustration }
+    - { file: /case-studies/grandoku/brand/tattoo-saturn.png,        kind: illustration }
+    - { file: /case-studies/grandoku/brand/tattoo-tears.webp,        kind: illustration }
+    - { file: /case-studies/grandoku/brand/tattoo-tears.png,         kind: illustration }
+    - { file: /case-studies/grandoku/brand/tattoo-toulouse.webp,     kind: illustration }
+    - { file: /case-studies/grandoku/brand/tattoo-toulouse.png,      kind: illustration }
+    - { file: /case-studies/grandoku/brand/tattoo-umbrella.webp,     kind: illustration }
+    - { file: /case-studies/grandoku/brand/tattoo-umbrella.png,      kind: illustration }
+---
+
+<CaseHero src="/case-studies/grandoku/media/00-hero.gif" video="/case-studies/grandoku/media/00-hero.mp4" still="/case-studies/grandoku/media/00-hero.webp" alt="With hints on, a cursor taps one empty cell three times. A spotlight follows its column, then row, then box while used covers fade in the tray. Then Notes flips the title upside down and greys the screen." />
+
+<Sprinkle src="/case-studies/grandoku/brand/pattern-tattoos.webp" placement="hero-backdrop" />
+
+**At a glance.** I made a sudoku where nine Ariana Grande album covers stand in for the digits 1 to 9. The rules stay the same, but the familiar visual language doesn't. I had to rethink notes, hints and highlighting so the puzzle still makes sense when its numbers are pictures.
+
+## Problem
+
+<Sprinkle src="/case-studies/grandoku/brand/tattoo-moon.webp" placement="margin-left" size="sm" />
+
+The sudoku apps I used kept getting in my way. I would switch Notes on by accident because the control barely showed whether it was active. Hints often gave away too much, and I couldn't quickly tell which numbers were still available.
+
+I wanted to fix those frustrations while exploring a simple question: what happens when you replace numbers with images? Ariana Grande has nine albums if you count the deluxe edition that fans treat as its own album, which made the idea possible. But album covers bring a problem numbers don't: they're detailed photographs, and they need to remain recognisable when reduced to a tiny cell.
+
+![The first build on desktop: a board of album covers, one column tinted, six tray covers faded, a plain Col button and a date in the stats row.](/case-studies/grandoku/media/01-problem-start-desktop.webp)
+*The first build highlighted a column and faded used covers on every tap.*
+
+## Key decisions
+
+### 1. Notes mode turns the screen upside down
+
+Shrinking an album cover into a note would make it impossible to recognise, so I gave each album a colour and placed that colour in a fixed note slot. The slot's position and colour together identify the album. I also made Notes mode visibly different: the title flips and the background turns grey, borrowing a cue from the *Sweetener* cover. That visual change makes the mode harder to miss, though it asks players to learn nine colours. To make that trade-off manageable, Shift on desktop or a long-press on a phone reveals the actual covers.
+
+<FeatureGif src="/case-studies/grandoku/media/02-notes-mode.gif" video="/case-studies/grandoku/media/02-notes-mode.mp4" still="/case-studies/grandoku/media/02-notes-mode.webp" alt="Notes mode turns on and the title flips upside down on a grey screen. The view zooms into one cell as three colour squares appear in their slots. Holding Shift opens a popup of covers, and a line joins each square to its album." />
+*Notes use colour and position; hold Shift to see the matching covers.*
+
+### 2. Hints are optional, and they cost points
+
+At first, helper highlighting happened with every tap. Friends found that too helpful: it removed some of the thinking that makes sudoku satisfying. I separated it into an optional Hints control instead. With Hints off, selecting a cell highlights its row, column and box, while all nine covers remain available. With Hints on, tapping again cycles through the column, row and box. The help comes with a cost: every placed cover adds five seconds to the score. Players can choose how much assistance they want, rather than having it imposed on every move.
+
+<BeforeAfter
+  before="/case-studies/grandoku/media/03-hints-before-desktop.webp"
+  after="/case-studies/grandoku/media/03-hints-after-desktop.webp"
+  alt="The same board and selected cell in two builds. Before: only one column is tinted and six of nine tray covers are greyed out. After: the cell's row, column and box are tinted, every tray cover is in colour, and a Hints tile sits beside Erase and Notes."
+/>
+*Hints off: the full row, column and box light up, and every cover stays available.*
+
+<Sprinkle src="/case-studies/grandoku/brand/ring.svg" placement="section-break" size="md" />
+
+### 3. Puzzle generation moves out of the way
+
+The puzzle library is built through trial and error, and generating harder boards used to block the page. Hard could freeze it for around nine seconds; Expert could take from three to 62 seconds, and Master never finished. I moved generation into background workers so the interface could keep responding while each level prepared a puzzle. I also removed Expert and Master. I would rather offer fewer levels than make players wait so long that they assume the game has stopped working.
+
+<FeatureGif src="/case-studies/grandoku/media/04-loading-shuffle.gif" video="/case-studies/grandoku/media/04-loading-shuffle.mp4" still="/case-studies/grandoku/media/04-loading-shuffle.webp" alt="On a phone, Hard is picked and Start tapped. While no puzzle is ready, the board deals random covers into scattered cells, then the real puzzle flips in along a diagonal." />
+*While a puzzle loads, the board deals random covers instead of freezing.*
+
+## Solution
+
+The game now opens on an empty board with the level picker ready. When a player starts, the clues flip into place along a diagonal. Selecting a cell lights its row, column and box; the album covers sit in a tray of coloured tiles, reinforcing the colour language used by Notes. Completed rows, columns and boxes ripple across the board.
+
+I kept the game playful without changing the basic challenge. Seven mistakes end the round, a nod to “7 rings”. On a win, every cell flips and each 3×3 box briefly becomes one large album cover before the solved board returns. The score card is sized to save or share.
+
+<Gallery>
+  ![Desktop: the board on the left, title, stats, control tiles and a three-by-three tray of covers on the right, with colour-square notes in four cells.](/case-studies/grandoku/media/05-solution-main-desktop.webp)
+  ![Phone: the same game stacked vertically, board in the middle, tiles and a single row of nine covers below.](/case-studies/grandoku/media/05-solution-main-phone.webp)
+  <FeatureGif src="/case-studies/grandoku/media/06-solution-win-reveal.gif" video="/case-studies/grandoku/media/06-solution-win-reveal.mp4" still="/case-studies/grandoku/media/06-solution-win-reveal.webp" alt="On a phone, the last cover is tapped in the tray and the view rises to the board. Every cell flips, each box lands as one large album cover, then the board flips back to the solved grid." />
+</Gallery>
+*The desktop and phone layouts, followed by the win reveal.*
+
+<CaseVideo
+  src="/case-studies/grandoku/media/08-demo-video-landscape.mp4"
+  poster="/case-studies/grandoku/media/08-demo-video-landscape.webp"
+  srcPortrait="/case-studies/grandoku/media/08-demo-video-vertical.mp4"
+  posterPortrait="/case-studies/grandoku/media/08-demo-video-vertical.webp"
+  alt="A 23-second demo with captions: the win reveal, covers as numbers, hints, notes mode flipping the screen, the mistake ring, hidden tattoos and the shareable score card."
+/>
+*The game in a short demo, in landscape and vertical.*
+
+## Outcome
+
+<Sprinkle src="/case-studies/grandoku/brand/pattern-swatches.svg" placement="margin-right" size="sm" />
+
+- **Playable and public**: Grandoku is live, and its code is on GitHub.
+- **Built in two days**: a complete game, from the first commit to the current version.
+- **Friends' reactions**: they responded to the interactions and the easter eggs, including the upside-down screen, seven rings and hidden tattoos.
+- **A short demo**: I recorded the real game and cut it into a 23-second video.
+
+{/* TODO(Qasim): Add one more real result if available, such as how many friends played, a reaction quoted with permission, or a post once the video is out. */}
+
+<details>
+<summary>Process notes: decisions, reversals and technical details</summary>
+
+**What changed my mind**
+- I replaced the split-flap win reveal after seeing two album covers overlap during the flip. Turning each cell as one whole tile kept the reveal readable.
+- Live CSS motion blur dropped about 25% of frames. Pre-blurred images avoided the drop, but I later removed blur altogether because the album faces looked sharper without it.
+- Clearing notes after every placement erased useful information when a player made a mistake. Now notes clear only after a correct placement.
+- Scaling a fixed design frame made the game look small on tall phones. Letting the layout fill the phone width made better use of the screen.
+
+<Gallery>
+  <FeatureGif src="/case-studies/grandoku/media/07-flip-before.gif" video="/case-studies/grandoku/media/07-flip-before.mp4" still="/case-studies/grandoku/media/07-flip-before.webp" alt="Close-up of one 3×3 box during the win reveal, slowed to half speed. Split-flap cells show the top half of one cover over the bottom half of another." />
+  <FeatureGif src="/case-studies/grandoku/media/07-flip-after.gif" video="/case-studies/grandoku/media/07-flip-after.mp4" still="/case-studies/grandoku/media/07-flip-after.webp" alt="The same box at the same moment, slowed to half speed. Each cell turns over as one whole tile." />
+</Gallery>
+*Before: two covers overlapped mid-flip. After: each cell turns as one tile.*
+
+**Measured**
+
+| What | Before | After |
+| --- | --- | --- |
+| Page frozen while Hard generates | up to ~9 s | 0 s (background worker) |
+| Expert generation time | 3 to 62 s | level cut |
+| Frames dropped by the flip blur | ~25% (live CSS blur) | 0 (pre-blurred images) |
+| All nine tray covers | ~275 KB | ~60 KB |
+
+**Under the hood**
+- The win sequence waits for every cell to land instead of relying on a fixed timer, so slower phones don't get cut off mid-animation.
+- Replaying a flip on the same element caused flicker on phones. Remounting the covers fixed it.
+- The title fonts are licensed, so I ship them as outlined SVGs rather than serving the font files.
+- The score card is drawn on a canvas instead of captured as a screenshot, which keeps the export clean and lets phones open their share sheet.
+- A headless browser plays the real game to record the demo, which I then edit in Remotion.
+
+</details>
+
+<Sprinkle src="/case-studies/grandoku/brand/pattern-tattoos.webp" placement="page-footer" />

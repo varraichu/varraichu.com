@@ -22,7 +22,7 @@ export function initPrint(el: HTMLElement) {
   Draggable.create(el, {
     type: coarse ? 'x' : 'x,y',
     allowNativeTouchScrolling: coarse,
-    // Let a tap on the sticker through as a link click.
+    // Never start a drag from a link or button inside the print.
     dragClickables: false,
     onPress() {
       lastX = this.x;
@@ -47,11 +47,4 @@ export function initPrint(el: HTMLElement) {
     },
   });
 
-  // At rest, lean a little toward the cursor.
-  el.addEventListener('pointermove', (e) => {
-    if (Draggable.get(el)?.isPressed) return;
-    const r = el.getBoundingClientRect();
-    tilt(((e.clientX - r.left) / r.width - 0.5) * 6);
-  });
-  el.addEventListener('pointerleave', () => tilt(0));
 }

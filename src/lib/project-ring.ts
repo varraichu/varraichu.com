@@ -7,7 +7,6 @@
  * - Drag anywhere on the stage to spin it; let go and it coasts, then settles
  *   back to the drift. A drag never counts as a click on a card.
  * - Hover or focus a card: the ring eases to a stop and the card's loop plays.
- * - An orange bubble follows the mouse: "Spin" on the stage, "Open" on a card.
  * - Reduced motion: no drift or coasting, but dragging still turns it.
  */
 import { gsap, lenis, prefersReducedMotion } from './motion';
@@ -22,8 +21,6 @@ const CLICK_SLOP = 6; // px of movement before a press becomes a drag
 export function initRing(root: HTMLElement) {
   const stage = root.querySelector<HTMLElement>('.stage')!;
   const me = root.querySelector<HTMLImageElement>('.me')!;
-  const cursor = root.querySelector<HTMLElement>('.cursor')!;
-  const cursorLabel = cursor.querySelector('.label')!;
   const orbs = [...root.querySelectorAll<HTMLElement>('.orb')];
   const n = orbs.length;
   const drift = prefersReducedMotion ? 0 : BASE_SPEED;
@@ -166,39 +163,14 @@ export function initRing(root: HTMLElement) {
     };
     const a = o.querySelector('a')!;
     a.addEventListener('pointerenter', (e) => {
-      if (e.pointerType === 'mouse') {
-        on();
-        root.dataset.cursor = 'open';
-        cursorLabel.textContent = 'Open';
-      }
+      if (e.pointerType === 'mouse') on();
     });
     a.addEventListener('pointerleave', (e) => {
-      if (e.pointerType === 'mouse') {
-        off();
-        root.dataset.cursor = 'spin';
-        cursorLabel.textContent = 'Spin';
-      }
+      if (e.pointerType === 'mouse') off();
     });
     a.addEventListener('focus', on);
     a.addEventListener('blur', off);
   });
-
-  // ---- orange cursor bubble ----
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    const qx = gsap.quickTo(cursor, 'x', { duration: prefersReducedMotion ? 0 : 0.25, ease: 'power3.out' });
-    const qy = gsap.quickTo(cursor, 'y', { duration: prefersReducedMotion ? 0 : 0.25, ease: 'power3.out' });
-    stage.addEventListener('pointerenter', (e) => {
-      gsap.set(cursor, { x: e.clientX, y: e.clientY });
-      root.dataset.cursor = root.dataset.cursor || 'spin';
-    });
-    stage.addEventListener('pointermove', (e) => {
-      qx(e.clientX);
-      qy(e.clientY);
-    });
-    stage.addEventListener('pointerleave', () => {
-      if (!dragging) delete root.dataset.cursor;
-    });
-  }
 
   // ---- start ----
   const start = () => {

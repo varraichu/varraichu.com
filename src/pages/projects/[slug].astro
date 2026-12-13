@@ -1,103 +1,441 @@
 ---
 /**
- * Placeholder project page until the full case studies are built.
- * Neoneo-style: text and meta on the left, images on the right, one type size.
+ * A case study. Each page wears its project's own brand colours, opens on the
+ * hero clip, puts the live site in your hands, then tells the story.
+ * No dates, no project type: just what it is and what was decided.
  */
-import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SiteNav from '../../components/SiteNav.astro';
-import { projects, type Project } from '../../data/projects';
+import LiveSite from '../../components/case/LiveSite.astro';
+import FeatureGif from '../../components/case/FeatureGif.astro';
+import BeforeAfter from '../../components/case/BeforeAfter.astro';
+import Gallery from '../../components/case/Gallery.astro';
+import Sprinkle from '../../components/case/Sprinkle.astro';
+import CaseVideo from '../../components/case/CaseVideo.astro';
+import CaseHero from '../../components/case/CaseHero.astro';
+import { projects } from '../../data/projects';
+import { sizeOf, stillFor } from '../../lib/media-size';
 
-export function getStaticPaths() {
-  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+export async function getStaticPaths() {
+  const studies = await getCollection('caseStudies');
+  return studies.map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
 }
 
-const { project } = Astro.props as { project: Project };
-const i = projects.findIndex((p) => p.slug === project.slug);
-const next = projects[(i + 1) % projects.length];
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+
+// "Veidi: an Eid envelope for 30 friends" → big "Veidi", smaller line after.
+const [name, ...rest] = d.title.split(':');
+const dek = rest.join(':').trim();
+const pal = d.brand.palette;
+const heroPoster = stillFor(d.heroVideo);
+const heroSize = await sizeOf(heroPoster);
+
+// Shopify stores refuse to be framed.
+const embeddable = !/tinytrove/.test(d.links.live ?? '');
+
+const linkLabels: Record<string, string> = {
+  live: 'Live site',
+  repo: 'Code',
+  archive: 'Archive',
+  film: 'Film',
+};
+
+// Next project, in the same order as the homepage ring.
+const all = await getCollection('caseStudies');
+const order = projects.map((p) => p.slug).filter((s) => all.some((e) => e.data.slug === s));
+const next = all.find((e) => e.data.slug === order[(order.indexOf(d.slug) + 1) % order.length])!.data;
+const nextName = next.title.split(':')[0];
 ---
 
-<BaseLayout title={`${project.title} — Qasim Anwar`} description={project.summary}>
+<BaseLayout title={`${name} — Qasim Anwar`} description={d.summary}>
   <SiteNav current="projects" />
-  <main class="project">
-    <div class="text">
-      <h1>{project.name}</h1>
-      <dl>
-        <div><dt>Role:</dt> <dd>{project.role}</dd></div>
-        <div><dt>When:</dt> <dd>{project.timeline}</dd></div>
+  <div class="progress" aria-hidden="true"></div>
+
+  <article
+    class="case"
+    data-case
+    style={`--cs-bg:${pal.background};--cs-ink:${pal.text};--cs-accent:${pal.accent};--cs-accent2:${pal.accent2 ?? pal.accent}`}
+  >
+    <header class="intro">
+      <h1>
+        <span class="name">{name}</span>
+        <span class="dek">{dek}</span>
+      </h1>
+      <p class="summary">{d.summary}</p>
+      <dl class="facts">
         {
-          project.live && (
+          d.stack.length > 0 && (
             <div>
-              <dt>Live:</dt>{' '}
-              <dd>
-                <a href={project.live} target="_blank" rel="noopener">
-                  {project.live.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')} ↗
-                </a>
-              </dd>
+              <dt>Built with</dt>
+              <dd>{d.stack.join(', ')}</dd>
+            </div>
+          )
+        }
+        <div>
+          <dt>Links</dt>
+          <dd>
+            {
+              Object.entries(d.links).map(([k, url], i) => (
+                <>
+                  {i > 0 && ', '}
+                  <a href={url} target="_blank" rel="noopener">
+                    {linkLabels[k] ?? k} ↗
+                  </a>
+                </>
+              ))
+            }
+          </dd>
+        </div>
+        {
+          d.credits && (
+            <div>
+              <dt>Credits</dt>
+              <dd>{d.credits}</dd>
             </div>
           )
         }
       </dl>
-      <p>{project.summary}</p>
-      <p class="mute">Full case study coming soon.</p>
-      <p class="next"><a href={`/projects/${next.slug}`}>Next: {next.title} →</a></p>
+    </header>
+
+    <figure class="hero" data-hero>
+      <video
+        data-autoplay
+        src={d.heroVideo.replace(/\s.*$/, '')}
+        poster={heroPoster}
+        width={heroSize.width}
+        height={heroSize.height}
+        muted
+        loop
+        playsinline
+        preload="auto"
+        aria-label={`${name} in motion`}></video>
+    </figure>
+
+    {
+      d.links.live && (
+        <div class="wrap">
+          <LiveSite
+            url={d.links.live}
+            title={name}
+            embeddable={embeddable}
+            fallbackVideo={d.heroVideo}
+            fallbackPoster={heroPoster}
+          />
+        </div>
+      )
+    }
+
+    <div class="wrap prose">
+      <Content components={{ CaseHero, FeatureGif, BeforeAfter, Gallery, Sprinkle, CaseVideo }} />
     </div>
-    <div class="images">
-      <Image src={project.thumb} alt={`${project.title}`} widths={[720, 1440, 2000]} sizes="(max-width: 860px) 100vw, 66vw" />
-    </div>
-  </main>
+  </article>
+
+  <a
+    class="next"
+    href={`/projects/${next.slug}`}
+    style={`--n-bg:${next.brand.palette.background};--n-ink:${next.brand.palette.text}`}
+  >
+    <span class="next-label">Next project</span>
+    <span class="next-name">{nextName} →</span>
+    {
+      next.thumbnailVideo && (
+        <video data-autoplay src={next.thumbnailVideo} poster={next.thumbnailStill} muted loop playsinline preload="none" />
+      )
+    }
+  </a>
 </BaseLayout>
 
+<script>
+  import { initCaseStudy } from '../../lib/case-study';
+  initCaseStudy(document.querySelector<HTMLElement>('[data-case]')!);
+</script>
+
 <style>
-  .project {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    gap: var(--gutter);
-    padding: clamp(2rem, 6vh, 4rem) var(--gutter) 6rem;
+  .progress {
+    position: fixed;
+    z-index: 30;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--accent);
+    transform-origin: 0 50%;
+    scale: var(--read, 0) 1;
   }
-  .text {
-    position: sticky;
-    top: var(--gutter);
-    align-self: start;
-    max-width: 26em;
+
+  .case {
+    --wrap: min(1180px, 100% - 2 * var(--gutter));
+    background: var(--cs-bg);
+    color: var(--cs-ink);
+    padding-bottom: clamp(4rem, 10vw, 8rem);
+    overflow-x: clip;
+  }
+  .case :global(a:hover) {
+    color: var(--cs-accent);
+  }
+  .case :global(::selection) {
+    background: var(--cs-accent);
+    color: var(--cs-bg);
+  }
+  .wrap {
+    position: relative;
+    width: var(--wrap);
+    margin-inline: auto;
+  }
+
+  /* ---------- intro ---------- */
+  .intro {
+    width: var(--wrap);
+    margin-inline: auto;
+    padding-top: clamp(7rem, 16vh, 11rem);
+    padding-bottom: clamp(2rem, 5vw, 3.5rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 1.5rem clamp(1.5rem, 5vw, 5rem);
+    align-items: end;
   }
   h1 {
-    margin-bottom: 1em;
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 0.4em;
   }
-  dl {
-    margin: 0 0 1em;
+  .name {
+    display: block;
+    font-size: clamp(64px, 15vw, 240px);
+    line-height: 0.82;
+    letter-spacing: -0.055em;
   }
-  dl div {
-    display: flex;
-    gap: 0.3em;
+  .dek {
+    max-width: 22em;
+    font-size: clamp(20px, 2vw, 30px);
+    line-height: 1.15;
+  }
+  .summary {
+    margin: 0;
+    max-width: 30em;
+  }
+  .facts {
+    margin: 0;
+    display: grid;
+    gap: 0.5em;
+  }
+  .facts div {
+    display: grid;
+    grid-template-columns: 6.5em 1fr;
+    gap: 1em;
   }
   dt {
-    color: var(--mute);
-    flex: none;
+    opacity: 0.6;
   }
   dd {
     margin: 0;
   }
-  p {
-    margin: 0 0 1em;
+
+  /* ---------- hero ---------- */
+  .hero {
+    width: var(--wrap);
+    margin: 0 auto;
+    transform-origin: 50% 0;
   }
-  .mute {
-    color: var(--mute);
-  }
-  .next {
-    margin-top: 2.5em;
-  }
-  .images :global(img) {
+  .hero video {
     display: block;
     width: 100%;
     height: auto;
   }
-  @media (max-width: 860px) {
-    .project {
+
+  /* ---------- the story ---------- */
+  .prose {
+    --col: min(40rem, 100%);
+    line-height: 1.5;
+  }
+  /* Text sits in a reading column; media breaks out to the full width. */
+  .prose > :global(*) {
+    position: relative;
+    z-index: 1;
+    max-width: var(--col);
+    margin-inline: auto;
+  }
+  .prose > :global(figure),
+  .prose > :global(.gallery),
+  .prose > :global(p:has(> img)),
+  .prose > :global(.band),
+  .prose > :global(.sprinkle) {
+    max-width: none;
+  }
+  .prose > :global(.sprinkle.margin-left),
+  .prose > :global(.sprinkle.margin-right) {
+    position: absolute;
+    margin: 0;
+  }
+  .prose :global(p) {
+    margin-block: 0 1.1em;
+  }
+  .prose :global(p:has(> img)) {
+    margin-block: clamp(2rem, 5vw, 3.5rem) 0;
+  }
+  /* No single image taller than ~80% of the screen; it keeps its shape. */
+  .prose :global(p > img) {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 82svh;
+    margin-inline: auto;
+  }
+  .prose > :global(.band) {
+    max-width: none;
+    margin-inline: calc(50% - 50vw);
+  }
+  .prose > :global(figure),
+  .prose > :global(.gallery) {
+    margin-block: clamp(2rem, 5vw, 3.5rem) 0;
+  }
+  /* The italic line under each piece of media is its caption. */
+  .prose :global(p:has(> em:only-child)) {
+    margin-top: 0.7em;
+    font-size: 0.85em;
+    opacity: 0.7;
+  }
+  .prose :global(p:has(> em:only-child) em) {
+    font-style: normal;
+  }
+  .prose :global(h2) {
+    margin: clamp(4rem, 10vw, 8rem) auto 1.2rem;
+    font-size: clamp(40px, 7vw, 104px);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+  }
+  .prose :global(h3) {
+    margin: clamp(3rem, 7vw, 5rem) auto 0.8rem;
+    font-size: clamp(22px, 2.4vw, 34px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .prose :global(strong) {
+    font-weight: 700;
+  }
+  .prose :global(ul) {
+    padding-left: 1.1em;
+  }
+  .prose :global(li) {
+    margin-bottom: 0.4em;
+  }
+  .prose :global(li::marker) {
+    color: var(--cs-accent);
+  }
+  .prose :global(code) {
+    font-size: 0.9em;
+  }
+  .prose :global(a) {
+    text-decoration: underline;
+    text-decoration-color: var(--cs-accent);
+    text-underline-offset: 0.2em;
+  }
+
+  /* Process notes: a drawer. */
+  .prose :global(details) {
+    margin-top: clamp(3rem, 7vw, 5rem);
+    border-top: 1.5px solid var(--cs-ink);
+    border-bottom: 1.5px solid var(--cs-ink);
+  }
+  .prose :global(summary) {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1em 0;
+    cursor: pointer;
+    list-style: none;
+  }
+  .prose :global(summary::-webkit-details-marker) {
+    display: none;
+  }
+  .prose :global(summary::after) {
+    content: '+';
+    color: var(--cs-accent);
+    transition: rotate 250ms;
+  }
+  .prose :global(details[open] summary::after) {
+    rotate: 45deg;
+  }
+  .prose :global(details > :not(summary)) {
+    max-width: none;
+  }
+  .prose :global(details[open]) {
+    padding-bottom: 1.5em;
+  }
+
+  /* Scroll-in. case-study.ts adds .is-in. */
+  .case :global(.reveal) {
+    opacity: 0;
+    transform: translateY(40px);
+    transition:
+      opacity 700ms cubic-bezier(0.2, 0.75, 0.45, 1),
+      transform 900ms cubic-bezier(0.2, 0.75, 0.45, 1);
+  }
+  .case :global(.reveal.is-in) {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .case :global(.reveal) {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+
+  /* ---------- next ---------- */
+  .next {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    align-items: end;
+    gap: 1rem var(--gutter);
+    padding: clamp(3rem, 8vw, 6rem) var(--gutter);
+    background: var(--n-bg);
+    color: var(--n-ink);
+    overflow: hidden;
+  }
+  .next:hover {
+    color: var(--n-ink);
+  }
+  .next-label {
+    grid-column: 1;
+    opacity: 0.6;
+  }
+  .next-name {
+    grid-column: 1;
+    white-space: nowrap;
+    font-size: clamp(44px, 8.5vw, 150px);
+    line-height: 0.85;
+    letter-spacing: -0.055em;
+    transition: translate 400ms cubic-bezier(0.2, 0.75, 0.45, 1.1);
+  }
+  .next:hover .next-name {
+    translate: 0.15em 0;
+  }
+  .next video {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    width: 100%;
+    height: auto;
+    transition: scale 600ms cubic-bezier(0.2, 0.75, 0.45, 1);
+  }
+  .next:hover video {
+    scale: 1.04;
+  }
+
+  @media (max-width: 760px) {
+    .intro {
       grid-template-columns: minmax(0, 1fr);
     }
-    .text {
-      position: static;
+    .next {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .next video {
+      grid-column: 1;
+      grid-row: auto;
     }
   }
 </style>

@@ -1,18 +1,17 @@
 ---
 /**
- * Site navigation, neoneo-style: plain text, one size, gray on hover.
- * `variant`: 'static' sits in the flow, 'overlay' floats over a hero,
- * 'fixed' stays pinned (the projects panorama). Anything slotted in goes
- * at the right end (the projects page's view toggles).
+ * Site navigation: an orange island pinned to the top centre of every page.
+ * The current page is a white pill. Anything slotted in (the projects page's
+ * view toggles) sits at the end, after a thin divider.
  */
 interface Props {
   current?: 'home' | 'projects';
-  variant?: 'static' | 'overlay' | 'fixed';
-  label?: string;
   class?: string;
+  [key: string]: unknown;
 }
 
-const { current, variant = 'static', label = 'Main', class: extra } = Astro.props;
+const { current, class: extra } = Astro.props;
+const hasExtra = Astro.slots.has('default');
 
 const links = [
   { href: '/projects', label: 'Projects', key: 'projects' },
@@ -22,65 +21,89 @@ const links = [
 ];
 ---
 
-<nav class:list={['site-nav', variant, extra]} aria-label={label}>
-  <a class="name" href="/" aria-current={current === 'home' ? 'page' : undefined}>Qasim Anwar</a>
-  <ul>
-    {
-      links.map((l) => (
-        <li>
-          <a
-            href={l.href}
-            aria-current={current === l.key ? 'page' : undefined}
-            {...(l.key === 'cv' ? { target: '_blank', rel: 'noopener' } : {})}
-          >
-            {l.label}
-          </a>
-        </li>
-      ))
-    }
-  </ul>
-  <slot />
+<nav class:list={['site-nav', extra]} aria-label="Main">
+  <a class="name" href="/" aria-current={current === 'home' ? 'page' : undefined}>
+    <span class="full">Qasim Anwar</span><span class="short" aria-hidden="true">QA</span>
+  </a>
+  {
+    links.map((l) => (
+      <a
+        href={l.href}
+        aria-current={current === l.key ? 'page' : undefined}
+        {...(l.key === 'cv' ? { target: '_blank', rel: 'noopener' } : {})}
+      >
+        {l.label}
+      </a>
+    ))
+  }
+  {
+    hasExtra && (
+      <>
+        <span class="divider" aria-hidden="true" />
+        <slot />
+      </>
+    )
+  }
 </nav>
 
 <style>
   .site-nav {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4em 2em;
-    padding: var(--gutter);
-    z-index: 10;
-  }
-  .overlay {
-    position: absolute;
-    inset: 0 0 auto 0;
-  }
-  .fixed {
     position: fixed;
-    inset: 0 0 auto 0;
-    pointer-events: none;
-  }
-  /* :global so slotted children (the projects toggles) get clicks back too. */
-  .fixed > :global(*) {
-    pointer-events: auto;
-  }
-  ul {
+    z-index: 40;
+    top: calc(var(--gutter) * 0.75);
+    left: 50%;
+    translate: -50% 0;
     display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.1em;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    align-items: center;
+    gap: 0.1em;
+    padding: 0.3em;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.92em;
+    white-space: nowrap;
   }
-  /* Neoneo marks where you are in gray, not bold. */
-  [aria-current='page'] {
-    color: var(--hover);
+  a {
+    padding: 0.4em 0.85em;
+    border-radius: 999px;
+    transition:
+      background 150ms ease-in-out,
+      color 150ms ease-in-out;
   }
-  /* Over the panorama, a flat backing keeps the words readable as cards pass under. */
-  .fixed .name,
-  .fixed ul {
-    background: var(--bg);
-    padding: 0.15em 0.4em;
-    margin: -0.15em -0.4em;
+  a:hover {
+    color: #fff;
+    background: rgb(255 255 255 / 0.2);
+  }
+  [aria-current='page'],
+  [aria-current='page']:hover {
+    background: #fff;
+    color: var(--accent);
+  }
+  a:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 1px;
+  }
+  .short {
+    display: none;
+  }
+  .divider {
+    width: 1px;
+    height: 1.2em;
+    margin: 0 0.3em;
+    background: rgb(255 255 255 / 0.5);
+  }
+  @media (max-width: 520px) {
+    .site-nav {
+      font-size: 0.85em;
+    }
+    a {
+      padding: 0.4em 0.6em;
+    }
+    .full {
+      display: none;
+    }
+    .short {
+      display: inline;
+    }
   }
 </style>

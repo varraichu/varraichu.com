@@ -1,0 +1,154 @@
+---
+title: "Veidi: an Eid envelope for 30 friends"
+slug: veidi
+summary: "I designed and built a digital Eid envelope for 30 friends, each with a personal link they could share on Instagram."
+year: 2026
+timeline: "Mar 2026 · about 1 week"
+role: "Designer and developer"
+type: personal
+platforms: [web, mobile]
+stack: [React, TypeScript, Vite, Tailwind CSS, Motion]
+links:
+  live: https://veidi.vercel.app/
+tags: [interaction, motion, illustration, mobile]
+readingTime: 2
+status: draft
+
+thumbnail: /case-studies/veidi/media/thumbnail.gif
+thumbnailStill: /case-studies/veidi/media/thumbnail.webp
+thumbnailVideo: /case-studies/veidi/media/thumbnail.mp4
+hero: /case-studies/veidi/media/00-hero.gif
+heroVideo: /case-studies/veidi/media/00-hero.mp4
+
+brand:
+  palette:
+    background: "#EFEAD8"
+    text: "#81332C"
+    accent: "#82A9C4"
+    accent2: "#A1444F"
+  fonts: [Noto Serif Display, Archivo]
+  assets:
+    - { file: /case-studies/veidi/brand/seal-front.webp,           kind: logo }
+    - { file: /case-studies/veidi/brand/seal-back.webp,            kind: logo }
+    - { file: /case-studies/veidi/brand/pattern-tile.svg,          kind: pattern }
+    - { file: /case-studies/veidi/brand/pattern-stars.svg,         kind: pattern }
+    - { file: /case-studies/veidi/brand/envelope-back-closed.webp, kind: illustration }
+    - { file: /case-studies/veidi/brand/envelope-back-open.webp,   kind: illustration }
+    - { file: /case-studies/veidi/brand/envelope-flaps-front.webp, kind: illustration }
+    - { file: /case-studies/veidi/brand/envelope-flap-top.webp,    kind: illustration }
+    - { file: /case-studies/veidi/brand/letter-open.webp,          kind: illustration }
+    - { file: /case-studies/veidi/brand/letter-closed.webp,        kind: illustration }
+    - { file: /case-studies/veidi/brand/prop-dairy-milk.webp,      kind: prop }
+    - { file: /case-studies/veidi/brand/prop-eidi-10rs.webp,       kind: prop }
+    - { file: /case-studies/veidi/brand/prop-eidi-20rs.webp,       kind: prop }
+    - { file: /case-studies/veidi/brand/prop-eidi-50rs.webp,       kind: prop }
+    - { file: /case-studies/veidi/brand/prop-eidi-100rs.webp,      kind: prop }
+    - { file: /case-studies/veidi/brand/prop-eidi-500rs.webp,      kind: prop }
+    - { file: /case-studies/veidi/brand/prop-eidi-1000rs.webp,     kind: prop }
+    - { file: /case-studies/veidi/brand/prop-eidi-5000rs.webp,     kind: prop }
+    - { file: /case-studies/veidi/brand/prop-eidi-one-dollar.webp, kind: prop }
+---
+
+<CaseHero src="/case-studies/veidi/media/00-hero.gif" video="/case-studies/veidi/media/00-hero.mp4" still="/case-studies/veidi/media/00-hero.webp" alt="A see-through envelope on a sky-blue starry background. The view moves in on the red wax seal as a cursor taps it. The envelope opens to a letter, photo, banknote, chocolate and a face-down card. The photo is pulled up, then the view moves in on the card as it flips to show Khajoor." />
+
+<Sprinkle src="/case-studies/veidi/brand/pattern-stars.svg" placement="hero-backdrop" />
+
+**At a glance.** Veidi is a digital Eid envelope I designed and built for 30 friends. Each person received a personal link with a letter, photo, eidi and an iftari card. They could open it in the browser and share the finished envelope on Instagram.
+
+## Problem
+
+<Sprinkle src="/case-studies/veidi/brand/seal-front.webp" placement="margin-left" size="sm" />
+
+Eidi usually arrives in an envelope, often with a handwritten note. I wanted to give my friends that small moment of opening something made for them, rather than send another digital greeting. But I had about a week, the links needed to be ready for Eid, and every friend needed a different note and photo. There was no backend to store personal pages.
+
+So the real problem was not just drawing an envelope. It was making 30 individual gifts feel personal without turning a one-week gift into a much bigger software project. I drew the envelope, seal and other illustrations myself in Affinity, then focused the build on the moment of opening and exploring what was inside.
+
+![An early mockup: a white envelope on black with a sepia photo and a Dairy Milk bar tucked inside.](/case-studies/veidi/media/01-problem-first-mockup.webp)
+*The first mockup looked more like a picture than something you could open.*
+
+## Key decisions
+
+### 1. Personal links, without accounts or a database
+
+Each friend’s content lives in a small file identified by a random ID. Their link loads that file; visitors without a code can enter "stranger" and see a public version. I chose this because it kept the project small enough to finish before Eid, and let me spend the time on the experience instead of account and database plumbing. The compromise is important: the IDs are included in the main bundle, so the links are difficult to guess, not truly private.
+
+<FeatureGif src="/case-studies/veidi/media/02-private-link-flow-phone.gif" video="/case-studies/veidi/media/02-private-link-flow-phone.mp4" still="/case-studies/veidi/media/02-private-link-flow-phone.webp" alt="A close-up of the code box on a phone. A line links the hint to enter stranger to the box while someone types stranger. They tap Eidi Veidi, read a short instructions card, close it and see the sealed envelope." />
+*Entering a code opens the matching envelope. The public link starts with a short guide.*
+
+### 2. Let people peek before they open it
+
+I changed the envelope from an opaque, already-open graphic into a translucent one, with the wax seal as its only obvious control. The letter, chocolate and eidi are visible through the paper, so the contents give you a reason to tap. I gave up a lighter asset load to get that layered, paper-like look: each part is a separate hand-drawn image, and the envelope assets add weight to the page.
+
+<BeforeAfter
+  before="/case-studies/veidi/media/03-envelope-before-desktop.webp"
+  after="/case-studies/veidi/media/03-envelope-after-desktop.webp"
+  alt="Before: an open grey envelope on navy with two maroon tile squares and a mockup image. After: a sealed, translucent envelope on sky blue with a red wax seal and the letter and chocolate faintly visible inside."
+/>
+*The envelope went from a static open graphic to a sealed one you can see into.*
+
+<Sprinkle src="/case-studies/veidi/brand/prop-eidi-1000rs.webp" placement="section-break" size="md" />
+
+### 3. Keep the cards inside the envelope
+
+I wanted the cards to feel like physical things, not stickers floating around the screen. They can move freely, but the sides and bottom stop them from escaping; only the open top lets a card slide out. I replaced Motion’s built-in drag limits after they shifted the cards’ starting positions. The custom boundary took more care, but kept the layout where I had placed it.
+
+<FeatureGif src="/case-studies/veidi/media/04-drag-open-top.gif" video="/case-studies/veidi/media/04-drag-open-top.mp4" still="/case-studies/veidi/media/04-drag-open-top.webp" alt="A close-up of the open envelope with its sides and bottom outlined in red and its top dotted. A cursor drags the chocolate left. It stops at the side wall while the cursor keeps going. Then the letter is pulled up out of the top and back in." />
+*The chocolate meets the side wall. The letter can slide out through the top.*
+
+### 4. Make sharing predictable
+
+Download saves a story-sized image I composed for each friend, rather than taking a screenshot of whatever arrangement they left on screen. That means everyone gets the same finished composition, and it looks intentional when shared. The tradeoff is manual work: I exported 31 images, and changing a note means exporting that friend’s image again.
+
+<Gallery>
+  ![The opened stranger envelope on a phone, with the letter, photo, banknote, iftari card and chocolate.](/case-studies/veidi/media/05-share-live-phone.webp)
+  ![The saved story image: the same envelope contents arranged and flattened into one tall picture.](/case-studies/veidi/media/05-share-image.webp)
+</Gallery>
+*The live envelope is interactive; Download saves a composed image for stories.*
+
+## Solution
+
+A friend opens their link to find a sealed envelope on a sky-blue field of stars. The red wax seal is the invitation: tap it and the envelope opens to a letter in their name, a photo, a banknote, a Dairy Milk and a face-down card. The pieces can be dragged, brought to the front or turned over, so opening the gift becomes a little exploration rather than a single animation.
+
+The card is the playful surprise. It asks, "If you were an iftari item you would be…". Tap it and it flips to one of 20 illustrated answers, including Khajoor, against a tile pattern I drew. When someone is ready to share, Download gives them a finished story image instead of asking them to arrange or capture the page themselves.
+
+<Gallery>
+  ![The opened envelope on desktop, with the letter, photo, banknote, iftari card and chocolate fanned out.](/case-studies/veidi/media/06-solution-open-desktop.webp)
+  <FeatureGif src="/case-studies/veidi/media/07-iftari-flip-phone.gif" video="/case-studies/veidi/media/07-iftari-flip-phone.mp4" still="/case-studies/veidi/media/07-iftari-flip-phone.webp" alt="A close-up of the white iftari card on a phone. A tap flips it to reveal Khajoor on a maroon and blue tile pattern, then flips it back." />
+</Gallery>
+*The open envelope, and the iftari card’s reveal.*
+
+## Outcome
+
+<Sprinkle src="/case-studies/veidi/brand/prop-dairy-milk.webp" placement="margin-right" size="sm" />
+
+- **30 personal links** went out on Eid day, alongside a public "stranger" envelope.
+- **Friends shared their envelopes on Instagram stories** and called them "cute".
+- **One friend requested a change** to their share image, which I re-exported.
+
+The response showed that a small, personal web experience could work as a gift, not just as a link to visit. The next thing I would change is the content lookup: moving friend data behind a small code-based lookup would make the links private, rather than simply hard to guess.
+
+<details>
+<summary>Process notes: the tradeoffs behind the build</summary>
+
+**What changed my mind**
+- Motion’s built-in drag constraints shifted cards when the page loaded or reloaded. Measuring the container did not solve it, so I wrote a custom clamp that keeps the sides and bottom closed while leaving the top open.
+- My first Affinity SVG exports only wrapped bitmap images. PNG exports looked sharper, so I used those instead, accepting larger assets.
+- The phone envelope initially felt too small on screen. I enlarged the envelope, seal and cards together so the contents had more room.
+
+<BeforeAfter
+  before="/case-studies/veidi/media/08-phone-size-before-phone.webp"
+  after="/case-studies/veidi/media/08-phone-size-after-phone.webp"
+  alt="Two phone screenshots of the opened envelope. In the second, the envelope, letter and cards fill more of the screen."
+/>
+*The larger phone layout gives the envelope and its contents more room.*
+
+**Under the hood**
+- Each friend’s content is a TypeScript file loaded with a dynamic `import()`. Vite splits the files into small chunks.
+- The production JavaScript is 406 kB (131 kB gzipped); the images account for most of the build size.
+- Cards stay hidden until the three envelope layers load, then wait two animation frames. This avoids showing the contents before the envelope is ready.
+- Cards share one spring setting for straightening, scaling and returning.
+- Next time, I would export WebP images closer to their display size. The 31 share images alone account for 43 MB.
+
+</details>
+
+<Sprinkle src="/case-studies/veidi/brand/pattern-tile.svg" placement="page-footer" />

@@ -1,0 +1,45 @@
+---
+/** Two or more pieces of media side by side; stacks on phones. */
+---
+
+<div class="gallery reveal"><slot /></div>
+
+<style>
+  .gallery {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+    align-items: center;
+  }
+  /* Markdown wraps lone images in <p>; flatten them into the grid. */
+  .gallery :global(p) {
+    display: contents;
+  }
+  .gallery :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 78svh;
+    object-fit: contain;
+  }
+  .gallery :global(.clip) {
+    width: auto;
+  }
+  .gallery :global(video) {
+    max-height: 78svh;
+    object-fit: contain;
+  }
+  .gallery :global(.reveal) {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .gallery :global(.phone) {
+    max-width: none;
+  }
+  @media (max-width: 640px) {
+    .gallery {
+      grid-auto-flow: row;
+    }
+  }
+</style>

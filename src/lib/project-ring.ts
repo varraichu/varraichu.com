@@ -6,7 +6,8 @@
  * - Drifts slowly on its own; scrolling nudges it.
  * - Drag anywhere on the stage to spin it; let go and it coasts, then settles
  *   back to the drift. A drag never counts as a click on a card.
- * - Hover or focus a card: the ring eases to a stop and the card's loop plays.
+ * - Every card's loop plays while the ring is on screen, paused off screen.
+ * - Hover or focus a card: the ring eases to a stop.
  * - Reduced motion: no drift or coasting, but dragging still turns it.
  */
 import { gsap, lenis, prefersReducedMotion } from './motion';
@@ -140,24 +141,26 @@ export function initRing(root: HTMLElement) {
     true,
   );
 
-  // ---- hover / focus a card: stop, play its loop ----
+  // ---- loops: every card plays while the ring is on screen ----
+  const videos: HTMLVideoElement[] = [];
+  if (!prefersReducedMotion) {
+    orbs.forEach((o) => {
+      if (!o.dataset.video) return;
+      const video = document.createElement('video');
+      Object.assign(video, { src: o.dataset.video, muted: true, loop: true, playsInline: true, preload: 'none' });
+      video.setAttribute('aria-hidden', 'true');
+      o.querySelector<HTMLElement>('.media')!.append(video);
+      videos.push(video);
+    });
+  }
+  const setPlaying = (on: boolean) =>
+    videos.forEach((v) => (on ? v.play().catch(() => {}) : v.pause()));
+
+  // ---- hover / focus a card: the ring stops ----
   orbs.forEach((o) => {
-    const media = o.querySelector<HTMLElement>('.media')!;
-    let video: HTMLVideoElement | null = null;
-    const on = () => {
-      held++;
-      if (prefersReducedMotion) return;
-      if (!video) {
-        video = document.createElement('video');
-        Object.assign(video, { src: o.dataset.video!, muted: true, loop: true, playsInline: true });
-        video.setAttribute('aria-hidden', 'true');
-        media.append(video);
-      }
-      video.play().catch(() => {});
-    };
+    const on = () => held++;
     const off = () => {
       held = Math.max(0, held - 1);
-      video?.pause();
     };
     const a = o.querySelector('a')!;
     a.addEventListener('pointerenter', (e) => {
@@ -183,6 +186,9 @@ export function initRing(root: HTMLElement) {
     place();
   }).observe(stage);
 
-  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(root);
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    setPlaying(visible);
+  }, { threshold: 0.01 }).observe(root);
   gsap.ticker.add(tick);
 }

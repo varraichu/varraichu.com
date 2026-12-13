@@ -10,7 +10,17 @@ const CONTACT = {
   email: 'qasimanwarv5@gmail.com',
   linkedin: 'https://www.linkedin.com/in/qasim-anwar/',
   instagram: 'https://www.instagram.com/varraichu.png/',
+  github: 'https://github.com/varraichu',
+  cv: '/cv/QasimAnwar_CV.pdf',
 };
+
+const links = [
+  { label: 'Email', href: `mailto:${CONTACT.email}` },
+  { label: 'LinkedIn', href: CONTACT.linkedin },
+  { label: 'Instagram', href: CONTACT.instagram },
+  { label: 'GitHub', href: CONTACT.github },
+  { label: 'CV', href: CONTACT.cv },
+];
 
 // Seeded so server and client agree and the paper looks the same every load.
 const rand = (i: number, salt: number) => {
@@ -41,28 +51,19 @@ const burst = (spikes: number, seed: number) => {
   return `polygon(${pts.join(',')})`;
 };
 
-// a loose pile of starbursts; positions and size are % of the cluster box
+// three starbursts; positions and size are % of the cluster box
 const stickers = [
-  { text: 'open to work', pos: 'left:27%;top:-2%', size: 44, rot: 12, spikes: 16, ink: false },
-  { text: 'free!', pos: 'left:-2%;top:16%', size: 30, rot: -16, spikes: 12, ink: true },
-  { text: 'pick me!', pos: 'right:-2%;top:30%', size: 32, rot: -10, spikes: 13, ink: false },
-  { text: 'choose me!', pos: 'left:4%;bottom:2%', size: 38, rot: 8, spikes: 14, ink: true },
-  { text: 'love me!', pos: 'right:12%;bottom:-4%', size: 32, rot: -5, spikes: 13, ink: false },
+  { text: 'Open to work', pos: 'left:18%;top:2%', size: 54, rot: 10, spikes: 16, tone: 'accent' },
+  { text: 'Pick me!', pos: 'left:0;bottom:2%', size: 38, rot: -12, spikes: 13, tone: 'ink' },
+  { text: 'Love me!', pos: 'right:0;bottom:8%', size: 36, rot: 8, spikes: 13, tone: 'paper' },
 ];
 ---
 
 <footer class="wall" id="contact" data-strips={STRIP_COUNT}>
-  <svg class="defs" aria-hidden="true" width="0" height="0">
-    <filter id="ink-bleed" x="-5%" y="-5%" width="110%" height="110%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="noise"></feTurbulence>
-      <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
-    </filter>
-  </svg>
-
   <div class="sheet-wrap">
     <div class="flyer sheet paper" style={`clip-path:${tornTop}`}>
       <div class="sheet-grid">
-        <h2 id="flyer-caption" class="caption ink">
+        <h2 id="flyer-caption" class="caption">
           <span class="caption-small">You saw me from across the screen</span>
           <span class="caption-big">and really liked my vibe?</span>
         </h2>
@@ -71,7 +72,7 @@ const stickers = [
           {
             stickers.map((s) => (
               <span
-                class:list={['sticker', { 'sticker-ink': s.ink }]}
+                class:list={['sticker', `sticker-${s.tone}`]}
                 style={`${s.pos};--size:${s.size}%;--rot:${s.rot}deg;--burst:${burst(s.spikes, s.size)}`}
               >
                 <span class="sticker-face">{s.text}</span>
@@ -81,14 +82,26 @@ const stickers = [
         </div>
 
         <div class="cta-wrap">
-          <p class="cta ink" aria-hidden="true">Contact<br />Me!</p>
+          <p class="cta" aria-hidden="true">Contact<br />me!</p>
           <p class="cta-hint">tear one off ↓</p>
         </div>
       </div>
 
       <div class="meta">
-        <span class="colophon">© {new Date().getFullYear()} Qasim Anwar · varraichu.com</span>
-        <span class="batch" aria-live="polite"><span data-batch>batch no. 1</span> · <span data-left>{STRIP_COUNT} left</span></span>
+        <p class="status"><span class="dot" aria-hidden="true"></span>Open to work</p>
+        <ul class="links">
+          {
+            links.map((l) => (
+              <li>
+                <a href={l.href} {...(l.href.startsWith('mailto:') ? {} : { target: '_blank', rel: 'noopener' })}>
+                  {l.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <span class="batch" aria-live="polite"><span data-batch>Batch 1</span> · <span data-left>{STRIP_COUNT} left</span></span>
+        <span class="colophon">© {new Date().getFullYear()} Qasim Anwar</span>
       </div>
     </div>
   </div>
@@ -147,12 +160,12 @@ const stickers = [
 
 <style>
   .wall {
-    --paper: #f2f3f4;
-    --ink: #171512;
-    --under: #1d1b17;
+    --paper: #fbfbfa;
+    --ink: #0e0d0b;
+    --under: var(--bg, #f2f3f4);
+    --edge: rgb(14 13 11 / 0.14);
     --gutter: clamp(1.25rem, 5vw, 4.5rem);
     --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32  0 0 0 0 .27  0 0 0 0 .2  0 0 0 .2 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-    --blotch: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='b'><feTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .25  0 0 0 .14 0'/></filter><rect width='100%' height='100%' filter='url(%23b)'/></svg>");
 
     position: relative;
     overflow: clip;
@@ -160,17 +173,9 @@ const stickers = [
     color: var(--ink);
   }
 
-  .defs {
-    position: absolute;
-  }
-
   .paper {
     background-color: var(--paper);
-    background-image: var(--noise), var(--blotch), linear-gradient(175deg, transparent 55%, rgb(120 95 50 / 0.06));
-  }
-
-  .ink {
-    filter: url(#ink-bleed);
+    background-image: var(--noise);
   }
 
   /* ---------- the sheet ---------- */
@@ -180,44 +185,35 @@ const stickers = [
   }
   .sheet {
     position: relative;
-    padding: clamp(3.5rem, 6vw, 5.5rem) var(--gutter) 0;
-  }
-  /* a faint fold crease, like it came out of someone's pocket */
-  .sheet::before {
-    content: '';
-    position: absolute;
-    inset: 0 auto 0 62%;
-    width: 2px;
-    background: linear-gradient(90deg, rgb(90 70 40 / 0.1), rgb(255 255 255 / 0.35));
-    pointer-events: none;
+    padding: clamp(2.75rem, 4.5vw, 4rem) var(--gutter) 0;
+    border-bottom: 1px dashed var(--edge);
   }
 
   .sheet-grid {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(240px, 320px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.3fr) minmax(200px, 260px) minmax(0, 1fr);
     align-items: center;
     gap: clamp(2rem, 5vw, 5rem);
   }
 
   .caption {
     margin: 0;
-    text-transform: uppercase;
-    line-height: 0.9;
+    line-height: 0.95;
     text-wrap: balance;
   }
   .caption-small {
     display: block;
-    font-size: clamp(1rem, 1.65vw, 1.6rem);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.6rem;
+    font-size: clamp(1rem, 1.4vw, 1.35rem);
+    font-weight: 400;
+    letter-spacing: -0.01em;
   }
   .caption-big {
     display: block;
-    font-size: clamp(1.8rem, 3.3vw, 3.3rem);
+    font-size: clamp(2.1rem, 4.4vw, 4.4rem);
     font-weight: 700;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.05em;
   }
 
   .stars {
@@ -246,21 +242,25 @@ const stickers = [
     inset: 3.5%;
     display: grid;
     place-items: center;
-    padding: 20%;
+    padding: 18%;
     background: var(--paper);
-    background-image: var(--noise);
     font-weight: 700;
-    font-size: 14cqi;
-    line-height: 0.92;
+    font-size: 15cqi;
+    line-height: 0.95;
     letter-spacing: -0.03em;
-    padding: 16%;
-    text-transform: uppercase;
     text-align: center;
     color: var(--ink);
   }
   .sticker-ink .sticker-face {
     background: var(--ink);
     color: var(--paper);
+  }
+  .sticker-accent::before {
+    background: var(--accent, #e8613f);
+  }
+  .sticker-accent .sticker-face {
+    background: var(--accent, #e8613f);
+    color: #fff;
   }
 
   .cta-wrap {
@@ -270,40 +270,68 @@ const stickers = [
   .cta {
     display: inline-block;
     margin: 0;
-    padding: 0.12em 0.18em 0.06em;
-    background: var(--ink);
-    color: var(--paper);
-    text-transform: uppercase;
-    font-size: clamp(2rem, 3.6vw, 3.6rem);
+    padding: 0.1em 0.2em 0.08em;
+    background: var(--accent, #e8613f);
+    color: #fff;
+    font-size: clamp(2.2rem, 4.2vw, 4.2rem);
     font-weight: 700;
-    line-height: 0.88;
-    letter-spacing: -0.04em;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
     rotate: -2deg;
   }
   .cta-hint {
     margin: 0.9rem 0 0;
-    font: 700 12px/1 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    opacity: 0.6;
+    font-size: 13px;
+    color: var(--mute, #6b6b6b);
   }
 
+  /* status · links · batch, on one ruled line */
   .meta {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: baseline;
+    gap: 0.5rem 2rem;
+    margin-top: clamp(2.25rem, 4vw, 3.25rem);
+    padding: 0.85rem 0 1rem;
+    border-top: 1px solid var(--edge);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .status {
     display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-top: clamp(2.5rem, 5vw, 4rem);
-    padding: 0 0 1rem;
-    font: 700 11px/1.4 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    align-items: center;
+    gap: 0.5em;
+    margin: 0;
+    font-weight: 700;
   }
-  .colophon {
-    opacity: 0.55;
+  .dot {
+    width: 0.6em;
+    height: 0.6em;
+    border-radius: 50%;
+    background: var(--accent, #e8613f);
+    animation: pulse 2.4s ease-in-out infinite;
   }
+  @keyframes pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2em 1.1em;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .links a {
+    text-decoration: underline;
+    text-decoration-color: var(--accent, #e8613f);
+    text-underline-offset: 0.2em;
+  }
+  .colophon,
   .batch {
-    opacity: 0.7;
-    text-align: right;
+    color: var(--mute, #6b6b6b);
   }
 
   /* ---------- strips ---------- */
@@ -312,10 +340,9 @@ const stickers = [
     z-index: 1;
     display: flex;
     justify-content: space-evenly;
-    padding: 0 var(--gutter) 5rem;
+    padding: 0 var(--gutter) 3.5rem;
     margin-top: -14px; /* tuck under the sheet so no page shows through */
     padding-top: 13px;
-    background: var(--under);
     /* new strips slide out from under the sheet; clip only the top edge */
     clip-path: inset(0 -60px -400px -60px);
     opacity: 0;
@@ -337,7 +364,7 @@ const stickers = [
     z-index: 3;
     inset: 0 0 auto;
     height: 3px;
-    background: radial-gradient(circle, var(--under) 0.9px, transparent 1.3px) 0 0 / 5px 3px;
+    background: radial-gradient(circle, rgb(14 13 11 / 0.35) 0.9px, transparent 1.3px) 0 0 / 5px 3px;
     opacity: 0.8;
     pointer-events: none;
   }
@@ -376,9 +403,14 @@ const stickers = [
     -webkit-user-select: none;
     transform-origin: 50% 0; /* GSAP owns the transform; resting pose comes from --shift/--rot */
     color: var(--ink);
+    outline: 1px solid var(--edge);
+    outline-offset: -1px;
+  }
+  .strip:hover .strip-arrow {
+    color: var(--accent, #e8613f);
   }
   .strip:focus-visible {
-    outline: 2px dashed var(--paper);
+    outline: 2px dashed var(--accent, #e8613f);
     outline-offset: 3px;
   }
   .slot.torn .strip {
@@ -390,9 +422,8 @@ const stickers = [
     writing-mode: vertical-rl;
     rotate: 180deg;
     font-weight: 700;
-    font-size: clamp(11px, 1.2vw, 15px);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: clamp(11px, 1.15vw, 14px);
+    letter-spacing: -0.01em;
     white-space: nowrap;
   }
   .strip-arrow {
@@ -432,7 +463,7 @@ const stickers = [
   }
   .wall :global(.slip-row) {
     position: relative;
-    background-color: #f2f3f4;
+    background-color: var(--paper);
     border: 1.5px solid var(--ink);
     border-bottom: 0;
     display: flex;
@@ -449,7 +480,7 @@ const stickers = [
     font-family: inherit;
     font-weight: 700;
     font-size: 19px;
-    text-transform: uppercase;
+    letter-spacing: -0.02em;
   }
   .wall :global(.slip-sub) {
     opacity: 0.6;
@@ -467,10 +498,8 @@ const stickers = [
     padding: 4px 6px;
   }
   .wall :global(.slip-copy) {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    border-bottom: 1px solid currentColor;
+    font-size: 12px;
+    border-bottom: 1px solid var(--accent, #e8613f);
   }
   .wall :global(.slip-close:focus-visible),
   .wall :global(.slip-copy:focus-visible),
@@ -481,9 +510,7 @@ const stickers = [
   .wall :global(.slip-k) {
     width: 4.9rem;
     flex-shrink: 0;
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    font-size: 12px;
     opacity: 0.6;
   }
   .wall :global(.slip-v) {
@@ -532,7 +559,7 @@ const stickers = [
     margin: 0;
     padding: 0 var(--gutter) 2rem;
     font: 400 12px/1.4 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    color: var(--paper);
+    color: var(--ink);
   }
   .noscript a {
     color: inherit;
@@ -553,13 +580,14 @@ const stickers = [
       justify-self: center;
       text-align: center;
     }
-    .sheet::before {
-      display: none;
-    }
     .meta {
-      flex-direction: column;
-      align-items: center;
-      gap: 0.3rem;
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      text-align: center;
+      gap: 0.6rem;
+    }
+    .links {
+      justify-content: center;
     }
     .strips {
       justify-content: center;
@@ -574,6 +602,9 @@ const stickers = [
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .dot {
+      animation: none;
+    }
     .wall :global(.fold),
     .wall :global(.fold > .slip-row::after) {
       transition: none;
@@ -684,7 +715,7 @@ const stickers = [
   }
 
   function updateCounter() {
-    batchEl.textContent = `batch no. ${gen + 1}`;
+    batchEl.textContent = `Batch ${gen + 1}`;
     const left = N - torn.size;
     leftEl.textContent = left === 0 ? 'restocking…' : `${left} left`;
   }

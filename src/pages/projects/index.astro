@@ -7,6 +7,11 @@ const filters = [
   { key: 'all', label: 'All' },
   { key: 'case-study', label: 'Case studies' },
 ] as const;
+const sorts = [
+  { key: 'az', label: 'A–Z' },
+  { key: 'latest', label: 'Latest' },
+  { key: 'oldest', label: 'Oldest' },
+];
 
 const items: BoardItem[] = await Promise.all(
   projects.map(async (p) => {
@@ -17,6 +22,9 @@ const items: BoardItem[] = await Promise.all(
       caption: p.title,
       meta: p.label,
       tags: [p.kind],
+      sortTitle: p.title,
+      // Sortable 'YYYY-MM.n', n breaking same-month ties.
+      sortDate: `${p.made}.${p.madeOrder ?? 0}`,
       href: `/projects/${p.slug}`,
       thumb: sizes[1].src,
       srcset: sizes.map((s, i) => `${s.src} ${[480, 960, 1440][i]}w`).join(', '),
@@ -42,4 +50,5 @@ const items: BoardItem[] = await Promise.all(
   storageKey="projects"
   zoom={1.2}
   filters={[...filters]}
+  sorts={sorts}
 />

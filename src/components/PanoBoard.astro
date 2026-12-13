@@ -23,6 +23,9 @@ export interface BoardItem {
   /** Looping clip, shown in video mode. */
   video?: string;
   poster?: string;
+  /** Sort keys: a title for A–Z and a sortable date string for latest/oldest. */
+  sortTitle?: string;
+  sortDate?: string;
   /** Filter keys this card belongs to. */
   tags?: string[];
   /** Middle of the card in the panorama, and its width, world px. */
@@ -46,11 +49,13 @@ interface Props {
   start?: { x: number; y: number };
   /** Filter buttons; 'all' shows everything. */
   filters?: { key: string; label: string }[];
+  /** Sort buttons (az, latest, oldest). Picking one switches to the grid. */
+  sorts?: { key: 'az' | 'latest' | 'oldest'; label: string }[];
   /** Grid view columns on wide screens (tablets get one fewer, at least 2; phones 1 or 2). */
   cols?: number;
 }
 
-const { title, description, heading, current, items, world, storageKey, zoom, cols = 3, filters = [], start } = Astro.props;
+const { title, description, heading, current, items, world, storageKey, zoom, cols = 3, filters = [], sorts = [], start } = Astro.props;
 const cards = items.map((p) => {
   const mediaH = (p.panoWidth * p.h) / p.w;
   return { ...p, x: p.cx - p.panoWidth / 2, y: p.cy - mediaH / 2 };
@@ -80,12 +85,24 @@ const hasVideo = items.some((p) => p.video);
       <slot name="bar" />
       {
         filters.length > 0 && (
-          <div class="filters" role="group" aria-label="Show">
-            {filters.map((f) => (
-              <button class="filter" type="button" data-filter-key={f.key} aria-pressed="false">
-                {f.label}
-              </button>
-            ))}
+          <div class="filters">
+            <div class="group" role="group" aria-label="Show">
+              {filters.map((f) => (
+                <button class="filter" type="button" data-filter-key={f.key} aria-pressed="false">
+                  {f.label}
+                </button>
+              ))}
+            </div>
+            {sorts.length > 0 && (
+              <div class="group sorts" role="group" aria-label="Sort (shows the grid)">
+                <span class="sort-label" aria-hidden="true">Sort</span>
+                {sorts.map((s) => (
+                  <button class="filter" type="button" data-sort-key={s.key} aria-pressed="false">
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )
       }
@@ -126,6 +143,8 @@ const hasVideo = items.some((p) => p.video);
             class="card"
             data-kind={p.kind}
             data-tags={(p.tags ?? []).join(' ')}
+            data-title={p.sortTitle}
+            data-date={p.sortDate}
             data-cx={p.cx}
             data-cy={p.cy}
             style={`--x:${p.x}px;--y:${p.y}px;--w:${p.panoWidth}px`}
@@ -237,6 +256,62 @@ const hasVideo = items.some((p) => p.video);
     buttons.forEach((b) => b.addEventListener('click', () => setFilter(b.dataset.filterKey!)));
     setFilter(page.dataset.filter ?? 'all', false);
   }
+
+  // Sorting: reorders the grid (switching to it if needed). Picking the same
+  // sort again, or going back to the panorama, restores the usual order.
+  const sortButtons = [...page.querySelectorAll<HTMLButtonElement>('[data-sort-key]')];
+  if (sortButtons.length) {
+    const field = page.querySelector<HTMLElement>('.field')!;
+    const cards = [...field.querySelectorAll<HTMLElement>('.card')];
+    const viewBtn = page.querySelector<HTMLButtonElement>('[data-toggle="view"]')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const KEY = `${page.dataset.key}:sort`;
+    let current = '';
+
+    const ordered = (key: string) => {
+      const list = [...cards];
+      const title = (c: HTMLElement) => c.dataset.title ?? '';
+      const date = (c: HTMLElement) => c.dataset.date ?? '';
+      if (key === 'az') list.sort((a, b) => title(a).localeCompare(title(b)));
+      if (key === 'latest') list.sort((a, b) => date(b).localeCompare(date(a)));
+      if (key === 'oldest') list.sort((a, b) => date(a).localeCompare(date(b)));
+      return list;
+    };
+
+    // Reorder the cards, gliding each from where it was (grid only).
+    const reorder = (list: HTMLElement[], animate: boolean) => {
+      const glide = animate && !reduce && page.dataset.view === 'grid';
+      const before = glide ? new Map(list.map((c) => [c, c.getBoundingClientRect()])) : null;
+      field.append(...list);
+      if (!before) return;
+      for (const c of list) {
+        const a = before.get(c)!;
+        const b = c.getBoundingClientRect();
+        const dx = a.left - b.left, dy = a.top - b.top;
+        if (dx || dy) c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 600, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+      }
+    };
+
+    const setSort = (key: string, animate = true) => {
+      current = key;
+      sortButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sortKey === key)));
+      if (key) sessionStorage.setItem(KEY, key);
+      else sessionStorage.removeItem(KEY);
+      reorder(key ? ordered(key) : cards, animate);
+      if (key && page.dataset.view !== 'grid') viewBtn.click();
+    };
+
+    sortButtons.forEach((b) =>
+      b.addEventListener('click', () => setSort(current === b.dataset.sortKey ? '' : b.dataset.sortKey!)),
+    );
+    // Back to the panorama: the sort goes away.
+    new MutationObserver(() => {
+      if (page.dataset.view === 'pano' && current) setSort('', false);
+    }).observe(page, { attributes: true, attributeFilter: ['data-view'] });
+
+    const saved = sessionStorage.getItem(KEY);
+    if (saved && page.dataset.view === 'grid' && sortButtons.some((b) => b.dataset.sortKey === saved)) setSort(saved, false);
+  }
 </script>
 
 <style>
@@ -247,12 +322,24 @@ const hasVideo = items.some((p) => p.video);
   /* ---------- top bar (SiteNav) toggles ---------- */
   /* Filters sit just before the toggles. */
   /* ---------- top bar (SiteNav): filters, then toggles ---------- */
-  .filters {
+  .filters,
+  .group {
     display: flex;
     gap: 1.1em;
     flex-wrap: wrap;
     justify-content: flex-end;
     margin-left: auto;
+  }
+  .group {
+    margin-left: 0;
+  }
+  .sorts {
+    padding-left: 1.1em;
+    border-left: 1px solid var(--rule, #d6d7d9);
+  }
+  .sort-label {
+    padding: 0.2em 0;
+    color: var(--mute);
   }
   .filter {
     padding: 0.2em 0;
@@ -317,6 +404,9 @@ const hasVideo = items.some((p) => p.video);
       overflow-x: auto;
       scrollbar-width: none;
       white-space: nowrap;
+    }
+    .group {
+      flex: none;
     }
     .filters::-webkit-scrollbar {
       display: none;

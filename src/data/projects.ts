@@ -36,6 +36,10 @@ export interface Project {
   /** Short discipline for index rows and captions (from the CV). */
   discipline: string;
   year: number;
+  /** When it was made, 'YYYY-MM'. Only used to sort; never shown. */
+  made: string;
+  /** Breaks a tie between projects made the same month: higher is newer. */
+  madeOrder?: number;
   live?: string;
   thumb: ImageMetadata;
   /** Looping thumbnail clip under /public. */
@@ -62,6 +66,7 @@ export const projects: Project[] = [
     role: 'Brand designer and UX lead',
     discipline: 'Brand and e-commerce design',
     year: 2026,
+    made: '2026-10',
     live: 'https://www.tinytrovepk.com',
     thumb: tinyThumb,
     video: '/projects/tiny-trove/thumbnail.mp4',
@@ -79,6 +84,7 @@ export const projects: Project[] = [
     role: 'Design engineer: Figma design and the full build',
     discipline: 'Product design and development',
     year: 2026,
+    made: '2026-08',
     live: 'https://www.designdaira.com',
     thumb: dairaThumb,
     video: '/projects/design-daira/thumbnail.mp4',
@@ -96,6 +102,8 @@ export const projects: Project[] = [
     role: 'Solo designer and engineer',
     discipline: 'Solo design and engineering',
     year: 2026,
+    made: '2026-10',
+    madeOrder: 1,
     live: 'https://grandoku.vercel.app/',
     thumb: grandThumb,
     video: '/projects/grandoku/thumbnail.mp4',
@@ -113,6 +121,7 @@ export const projects: Project[] = [
     role: 'Designer and builder',
     discipline: 'Design and Framer build',
     year: 2026,
+    made: '2026-06',
     live: 'https://khanadecider.framer.website/',
     thumb: kyaThumb,
     video: '/projects/kya-khana-hai/thumbnail.mp4',
@@ -130,6 +139,7 @@ export const projects: Project[] = [
     role: 'Designer and developer',
     discipline: 'Design and development',
     year: 2026,
+    made: '2026-03',
     live: 'https://veidi.vercel.app/',
     thumb: veidiThumb,
     video: '/projects/veidi/thumbnail.mp4',
@@ -148,6 +158,7 @@ export const projects: Project[] = [
     role: 'Developer and designer, in a team of four',
     discipline: 'Senior project, LUMS (supervised by Waqar Ahmad)',
     year: 2025,
+    made: '2025-05',
     thumb: introThumb,
     video: '/projects/intro/thumbnail.mp4',
     center: { x: 1280, y: 640 },
@@ -165,6 +176,7 @@ export const projects: Project[] = [
     role: 'Poster designer',
     discipline: 'Commissioned design work',
     year: 2024,
+    made: '2024-04',
     thumb: csLoungeThumb,
     center: { x: 260, y: 610 },
     panoWidth: 190,

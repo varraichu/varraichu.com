@@ -1,0 +1,28 @@
+---
+/**
+ * The live site, placed from inside the MDX story: <CaseLive data={frontmatter} />.
+ * Shopify stores refuse to be framed, so they get their hero clip and a link.
+ */
+import LiveSite from './LiveSite.astro';
+import { stillFor } from '../../lib/media-size';
+
+interface Props {
+  data: { title: string; heroVideo: string; links?: Record<string, string> };
+}
+const { data } = Astro.props;
+const url = data.links?.live;
+const name = data.title.split(':')[0];
+const embeddable = !/tinytrove/.test(url ?? '');
+---
+
+{
+  url && (
+    <LiveSite
+      url={url}
+      title={name}
+      embeddable={embeddable}
+      fallbackVideo={data.heroVideo}
+      fallbackPoster={stillFor(data.heroVideo)}
+    />
+  )
+}

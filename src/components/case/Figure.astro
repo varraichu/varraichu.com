@@ -1,0 +1,74 @@
+---
+/**
+ * A numbered plate: media on a flat panel tinted with the project's colour,
+ * so tall phone shots sit in a landscape field instead of floating alone in
+ * a wide column. The caption sits beneath, numbered like a magazine figure.
+ * `wide` lets it span the whole spread inside a chapter.
+ */
+interface Props {
+  caption?: string;
+  wide?: boolean;
+}
+const { caption, wide = false } = Astro.props;
+---
+
+<figure class:list={['plate', { wide }]}>
+  <div class="panel"><slot /></div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .plate {
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    counter-increment: fig;
+  }
+  .panel {
+    --max-h: min(68svh, 640px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(1rem, 2vw, 1.5rem);
+    padding: clamp(1rem, 4.5%, 3.5rem);
+    background: var(--cs-panel);
+  }
+  .wide .panel {
+    --max-h: min(74svh, 760px);
+  }
+  /* Every piece of media keeps its shape and never outgrows the screen. */
+  .panel > :global(.clip),
+  .panel > :global(.shot),
+  .panel > :global(.ba) {
+    width: min(100%, calc(var(--max-h) * var(--ar)));
+    max-width: none;
+    margin: 0;
+  }
+  .panel > :global(.gallery),
+  .panel > :global(.pair),
+  .panel > :global(.film) {
+    width: 100%;
+  }
+  figcaption {
+    display: flex;
+    gap: 0.9em;
+    margin-top: 0.75em;
+    max-width: 42em;
+    font-size: var(--fs-small);
+    line-height: 1.35;
+  }
+  figcaption::before {
+    content: 'Fig. ' counter(fig);
+    flex: none;
+    font-weight: 700;
+    color: var(--cs-accent-ink);
+  }
+
+  /* Phones: the panel runs edge to edge; the caption keeps the margin. */
+  @media (max-width: 900px) {
+    .panel {
+      --max-h: 62svh;
+      margin-inline: calc(-1 * var(--gutter));
+      padding: 1.25rem var(--gutter);
+    }
+  }
+</style>

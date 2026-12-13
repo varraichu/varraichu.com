@@ -1,0 +1,24 @@
+---
+/** A still screenshot that knows its own shape (for panels and galleries). */
+import { sizeOf, isPhone } from '../../lib/media-size';
+
+interface Props {
+  src: string;
+  alt: string;
+}
+const { src, alt } = Astro.props;
+const size = await sizeOf(src);
+const phone = isPhone(src, size);
+---
+
+<div class:list={['shot', { phone }]} style={`--ar:${size.width / size.height}`}>
+  <img src={src} alt={alt} width={size.width} height={size.height} loading="lazy" decoding="async" />
+</div>
+
+<style>
+  .shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

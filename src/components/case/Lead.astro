@@ -1,0 +1,22 @@
+---
+/** The opening paragraph, set large like a magazine standfirst. */
+---
+
+<div class="lead"><slot /></div>
+
+<style>
+  .lead {
+    margin-top: clamp(3rem, 7vw, 6rem);
+    font-size: var(--fs-lead);
+    line-height: 1.22;
+    letter-spacing: -0.015em;
+    text-wrap: pretty;
+  }
+  .lead :global(p) {
+    margin: 0;
+    max-width: 30em;
+  }
+  .lead :global(strong) {
+    font-weight: 700;
+  }
+</style>

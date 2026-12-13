@@ -1,45 +1,68 @@
 ---
-/** Two or more pieces of media side by side; stacks on phones. */
+/**
+ * Several pieces of media as one spread.
+ * Wide screens: one justified row. Each item's basis, grow and shrink are all
+ * in proportion to its shape, so a phone shot and a desktop shot end up
+ * exactly the same height whatever the row's width.
+ * Phones: a swipeable strip that peeks at the next item, instead of a stack
+ * of full-height screenshots.
+ */
 ---
 
-<div class="gallery reveal"><slot /></div>
+<div class="gallery reveal" data-gallery><slot /></div>
 
 <style>
   .gallery {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    gap: clamp(0.75rem, 2vw, 1.5rem);
-    align-items: center;
+    --row-h: clamp(180px, 24vw, 340px);
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(0.75rem, 1.6vw, 1.25rem);
+    width: 100%;
   }
-  /* Markdown wraps lone images in <p>; flatten them into the grid. */
-  .gallery :global(p) {
-    display: contents;
+  :global(.decision) .gallery {
+    --row-h: clamp(150px, 15vw, 230px);
   }
-  .gallery :global(img) {
+  .gallery > :global(*) {
+    flex: var(--ar, 1) 1 calc(var(--ar, 1) * var(--row-h));
+    width: auto !important;
+    min-width: 0;
+    margin: 0 !important;
+  }
+  .gallery :global(img),
+  .gallery :global(video) {
     display: block;
     width: 100%;
     height: auto;
-    max-height: 78svh;
-    object-fit: contain;
-  }
-  .gallery :global(.clip) {
-    width: auto;
-  }
-  .gallery :global(video) {
-    max-height: 78svh;
-    object-fit: contain;
   }
   .gallery :global(.reveal) {
     opacity: 1 !important;
     transform: none !important;
   }
-  .gallery :global(.phone) {
-    max-width: none;
-  }
-  @media (max-width: 640px) {
+
+  @media (max-width: 900px) {
     .gallery {
-      grid-auto-flow: row;
+      align-items: center;
+      width: calc(100% + 2 * var(--gutter)) !important;
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter);
+      scrollbar-width: none;
+    }
+    .gallery::-webkit-scrollbar {
+      display: none;
+    }
+    .gallery > :global(*) {
+      flex: 0 0 auto;
+      width: min(84vw, calc(58svh * var(--ar, 1))) !important;
+      scroll-snap-align: start;
+    }
+    /* Leave room after the last item so it can snap fully into view. */
+    .gallery::after {
+      content: '';
+      flex: 0 0 1px;
     }
   }
 </style>

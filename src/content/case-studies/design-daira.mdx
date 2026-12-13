@@ -52,81 +52,108 @@ brand:
 
 <Sprinkle src="/case-studies/design-daira/brand/pattern-daira.svg" placement="hero-backdrop" />
 
+<Lead>
+
 **At a glance.** Design Daira is a place for Pakistan's creatives to find each other and share work. I designed and built its walk-through archive, then made it easier to explore.
+
+</Lead>
 
 *Archive illustrations by my friend and teammate, Fatima Zahid. Characters by Silvat. Stickers by Izzah. Posters, design and build by me.*
 
-## Problem
+<CaseLive data={frontmatter} />
 
-<Sprinkle src="/case-studies/design-daira/brand/peacock-stair.webp" placement="margin-left" size="sm" />
+<Section title="Problem">
+
+<Sprinkle slot="aside" src="/case-studies/design-daira/brand/peacock-stair.webp" placement="margin-left" size="sm" />
 
 Creative work in Pakistan can be hard to make a living from and is not always taken seriously. Design Daira needed to feel like a place where that work belonged, so I chose a playful world over a portfolio directory. Fatima painted an explorable garden.
 
 In tests with 7 to 8 people, visitors praised the opening animation but could not tell what to tap or swipe. Navigation was scattered across four areas.
 
-![A gallery room from October: a dropdown at the top, a back button on the left, a toggle on the right, search at the bottom, and posters labelled with file names.](/case-studies/design-daira/media/01-problem-room-before-desktop.webp)
-*The tested room: controls on four edges, with file names instead of credits.*
+<Figure caption="The tested room: controls on four edges, with file names instead of credits.">
+  <Shot src="/case-studies/design-daira/media/01-problem-room-before-desktop.webp" alt="A gallery room from October: a dropdown at the top, a back button on the left, a toggle on the right, search at the bottom, and posters labelled with file names." />
+</Figure>
 
-## Key decisions
+</Section>
 
-### 1. Let the logo lead people home
+<Section title="Key decisions">
+
+<Decision title="1. Let the logo lead people home">
 
 The logo gets the first screen, then shrinks into the navigation on scroll. It avoids another control, but puts identity before content.
 
-<FeatureGif src="/case-studies/design-daira/media/02-logo-to-nav-desktop.gif" video="/case-studies/design-daira/media/02-logo-to-nav-desktop.mp4" still="/case-studies/design-daira/media/02-logo-to-nav-desktop.webp" alt="The homepage scrolls and the large cream Daira logo shrinks. The view follows it up into the centre of the green nav capsule, then it grows back on the way up." />
-*The logo starts as the welcome, then becomes the home button.*
+<Figure slot="media" caption="The logo starts as the welcome, then becomes the home button.">
+  <FeatureGif src="/case-studies/design-daira/media/02-logo-to-nav-desktop.gif" video="/case-studies/design-daira/media/02-logo-to-nav-desktop.mp4" still="/case-studies/design-daira/media/02-logo-to-nav-desktop.webp" alt="The homepage scrolls and the large cream Daira logo shrinks. The view follows it up into the centre of the green nav capsule, then it grows back on the way up." />
+</Figure>
+
+</Decision>
 
 <Sprinkle src="/case-studies/design-daira/brand/glyph-daira.svg" placement="section-break" size="md" />
 
-### 2. Explain the interaction where it happens
+<Decision title="2. Explain the interaction where it happens">
 
 People missed the swipe interaction and the archive's purpose. I added a short explanation, wall arrows and a first-visit hint. A help button interrupted exploration, so I replaced it with a map glow.
 
-<FeatureGif src="/case-studies/design-daira/media/03-tap-cue-desktop.gif" video="/case-studies/design-daira/media/03-tap-cue-desktop.mp4" still="/case-studies/design-daira/media/03-tap-cue-desktop.webp" alt="Close on the map painting in the inner courtyard. It glows above the line 'Tap the map to begin your tour', a cursor taps it, and the view starts into the map." />
-*The map shows you where to begin, without another help screen.*
+<Figure slot="media" caption="The map shows you where to begin, without another help screen.">
+  <FeatureGif src="/case-studies/design-daira/media/03-tap-cue-desktop.gif" video="/case-studies/design-daira/media/03-tap-cue-desktop.mp4" still="/case-studies/design-daira/media/03-tap-cue-desktop.webp" alt="Close on the map painting in the inner courtyard. It glows above the line 'Tap the map to begin your tour', a cursor taps it, and the view starts into the map." />
+</Figure>
 
-### 3. Give navigation one home
+</Decision>
+
+<Decision title="3. Give navigation one home">
 
 Controls were scattered, and the map cropped room names on phones. I grouped them in one row and put the desktop's 10-room list beneath the mobile map. Room names are readable, but the artwork gets only half the phone screen.
 
-<BeforeAfter
-  before="/case-studies/design-daira/media/04-phone-map-before-phone.webp"
-  after="/case-studies/design-daira/media/04-phone-map-after-phone.webp"
-  alt="Two phone screens of the archive map. Before: 'Please choose a gallery section' with labels cut off at the edges. After: the map above a list of rooms with Painting & Illustration selected."
-/>
-*The room list stays readable on a phone, even when the map gets smaller.*
+<Figure slot="media" caption="The room list stays readable on a phone, even when the map gets smaller.">
+  <BeforeAfter
+    before="/case-studies/design-daira/media/04-phone-map-before-phone.webp"
+    after="/case-studies/design-daira/media/04-phone-map-after-phone.webp"
+    alt="Two phone screens of the archive map. Before: 'Please choose a gallery section' with labels cut off at the edges. After: the map above a list of rooms with Painting & Illustration selected."
+  />
+</Figure>
 
-### 4. Make room for work that is real
+</Decision>
+
+<Decision title="4. Make room for work that is real">
 
 Testers found the piece page plain and questioned what a credit should include. I defined the credit format, then removed placeholder posters that implied work was already there. Each wall now ends with an empty frame inviting submissions. The rooms look less full, but the invitation is honest.
 
-<FeatureGif src="/case-studies/design-daira/media/05-empty-frame-phone.gif" video="/case-studies/design-daira/media/05-empty-frame-phone.mp4" still="/case-studies/design-daira/media/05-empty-frame-phone.webp" alt="On a phone, a finger swipes along a gallery wall past two artworks to a dashed empty frame reading 'This spot is empty'. A tap opens the Submit your work form, then it closes." />
-*An empty frame makes the next step clear: share your work.*
+<Figure slot="media" caption="An empty frame makes the next step clear: share your work.">
+  <FeatureGif src="/case-studies/design-daira/media/05-empty-frame-phone.gif" video="/case-studies/design-daira/media/05-empty-frame-phone.mp4" still="/case-studies/design-daira/media/05-empty-frame-phone.webp" alt="On a phone, a finger swipes along a gallery wall past two artworks to a dashed empty frame reading 'This spot is empty'. A tap opens the Submit your work form, then it closes." />
+</Figure>
 
-## Solution
+</Decision>
 
-<Sprinkle src="/case-studies/design-daira/brand/icon-lotus.svg" placement="margin-right" size="sm" />
+</Section>
+
+<Section title="Solution">
+
+<Sprinkle slot="aside" src="/case-studies/design-daira/brand/icon-lotus.svg" placement="margin-right" size="sm" />
 
 Silvat's four characters lead into a quiz. Izzah's draggable newsletter stickers slide aside when someone types an email. The quiz ends with a card cascade inspired by Windows Solitaire.
 
 The archive leads from a painted garden to a courtyard, map and one of 10 rooms. Each piece has a page and credit. Anyone can submit work for the team to review. The rooms give community work a place to live.
 
-<Gallery>
-  ![The homepage on desktop: the large Design Daira logo in green and cream on purple, under the green nav capsule.](/case-studies/design-daira/media/06-solution-home-desktop.webp)
-  ![The archive map at night: a deep blue panel listing the rooms on the left, the lit painted campus on the right.](/case-studies/design-daira/media/06-solution-map-desktop.webp)
-  ![A piece page on a phone: 'The Hours at Home', a painting above its title and artist credit.](/case-studies/design-daira/media/06-solution-piece-phone.webp)
-</Gallery>
-*One visual language, from home to archive.*
+<Figure wide caption="One visual language, from home to archive.">
+  <Gallery>
+    <Shot src="/case-studies/design-daira/media/06-solution-home-desktop.webp" alt="The homepage on desktop: the large Design Daira logo in green and cream on purple, under the green nav capsule." />
+    <Shot src="/case-studies/design-daira/media/06-solution-map-desktop.webp" alt="The archive map at night: a deep blue panel listing the rooms on the left, the lit painted campus on the right." />
+    <Shot src="/case-studies/design-daira/media/06-solution-piece-phone.webp" alt="A piece page on a phone: 'The Hours at Home', a painting above its title and artist credit." />
+  </Gallery>
+</Figure>
 
-<Gallery>
-  <FeatureGif src="/case-studies/design-daira/media/07-quiz-solitaire-phone.gif" video="/case-studies/design-daira/media/07-quiz-solitaire-phone.mp4" still="/case-studies/design-daira/media/07-quiz-solitaire-phone.webp" alt="On a phone, a tap on Submit sends the four character cards bouncing down a red screen, leaving trails, before the result 'The Artist, Noorie!' appears." />
-  <FeatureGif src="/case-studies/design-daira/media/08-stickers-drag-desktop.gif" video="/case-studies/design-daira/media/08-stickers-drag-desktop.mp4" still="/case-studies/design-daira/media/08-stickers-drag-desktop.webp" alt="Close on the red newsletter section. A cursor drags a bottle sticker as its corner peels, then clicks the email field. The stickers slide away and return on click out." />
-</Gallery>
-*A playful quiz and stickers that make room for typing.*
+<Figure wide caption="A playful quiz and stickers that make room for typing.">
+  <Gallery>
+    <FeatureGif src="/case-studies/design-daira/media/07-quiz-solitaire-phone.gif" video="/case-studies/design-daira/media/07-quiz-solitaire-phone.mp4" still="/case-studies/design-daira/media/07-quiz-solitaire-phone.webp" alt="On a phone, a tap on Submit sends the four character cards bouncing down a red screen, leaving trails, before the result 'The Artist, Noorie!' appears." />
+    <FeatureGif src="/case-studies/design-daira/media/08-stickers-drag-desktop.gif" video="/case-studies/design-daira/media/08-stickers-drag-desktop.mp4" still="/case-studies/design-daira/media/08-stickers-drag-desktop.webp" alt="Close on the red newsletter section. A cursor drags a bottle sticker as its corner peels, then clicks the email field. The stickers slide away and return on click out." />
+  </Gallery>
+</Figure>
 
-## Outcome
+</Section>
 
-<Sprinkle src="/case-studies/design-daira/brand/logo-day.svg" placement="margin-right" size="sm" />
+<Section title="Outcome">
+
+<Sprinkle slot="aside" src="/case-studies/design-daira/brand/logo-day.svg" placement="margin-right" size="sm" />
 
 - **31 of 31**: everyone at our first creative mixer (6 Sep 2026) finished the quiz.
 - **16 of 20**: testing issues fixed. One could not be reproduced; three were not built.
@@ -138,24 +165,31 @@ A beautiful map can still leave people lost. Play works when it gives people a r
 
 **Next:** test on real iPhones and address the homepage issues from the study.
 
+</Section>
+
 <details>
+
 <summary>Process notes: decisions, measurements and implementation</summary>
 
 **A few things I reconsidered**
 
 I tried a help panel before settling on the map cue. It answered questions, but pulled attention away from the place people were trying to explore.
 
-![The inner courtyard with an open help panel explaining how the screen works.](/case-studies/design-daira/media/p1-help-button-desktop.webp)
-*The help panel explained the interface, but interrupted the tour.*
+<Figure caption="The help panel explained the interface, but interrupted the tour.">
+  <Shot src="/case-studies/design-daira/media/p1-help-button-desktop.webp" alt="The inner courtyard with an open help panel explaining how the screen works." />
+</Figure>
 
 I also explored splitting rooms into floors and sub-galleries. I dropped that structure in favour of one room per discipline, with an "Includes" list to explain what belongs there. For music, film and PDFs, I considered illustrated objects and a 3D version, then chose simpler players. A side panel on every screen was another route I tested and removed. The piece page and calm-mode icon also changed as I worked out what information and controls mattered most.
 
-![The very first prototype on a phone: a Welcome screen with a Begin your tour button.](/case-studies/design-daira/media/p2-first-prototype-phone.webp)
-*The first phone prototype, before testing.*
+<Figure caption="The first phone prototype, before testing.">
+  <Shot src="/case-studies/design-daira/media/p2-first-prototype-phone.webp" alt="The very first prototype on a phone: a Welcome screen with a Begin your tour button." />
+</Figure>
 
 {/* TODO(Qasim): the Figma frame (node 367-34028) goes here once you sign in to the Figma connector or drop a PNG into brand/_inbox/. */}
 
 **Measured**
+
+<TableScroll>
 
 | What | Before | After |
 | --- | --- | --- |
@@ -163,6 +197,8 @@ I also explored splitting rooms into floors and sub-galleries. I dropped that st
 | Garden load, iPhone size, 4G | 5.19 s | 4.38 s |
 | Data fetched to open a large PDF | 19.9 MB | 4.4 MB |
 | Solitaire card art | 3.7 MB | 182 KB |
+
+</TableScroll>
 
 **Under the hood**
 

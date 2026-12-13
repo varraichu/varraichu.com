@@ -16,7 +16,7 @@ const { url, title, embeddable, fallbackVideo, fallbackPoster } = Astro.props;
 const host = url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 ---
 
-<section class="live reveal" aria-label={`${title}, live`}>
+<section class="live wide reveal" aria-label={`${title}, live`}>
   <div class="head">
     <h2>Try it live</h2>
     <a href={url} target="_blank" rel="noopener">{host} ↗</a>
@@ -61,11 +61,16 @@ const host = url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
       </div>
     )
   }
+
+  <a class="pocket" href={url} target="_blank" rel="noopener">
+    {fallbackPoster && <img src={fallbackPoster} alt="" loading="lazy" />}
+    <span class="pocket-cta">Open {host} ↗</span>
+  </a>
 </section>
 
 <style>
   .live {
-    margin-block: clamp(3rem, 8vw, 7rem);
+    margin-top: clamp(3.5rem, 8vw, 7rem);
   }
   .head {
     display: flex;
@@ -75,14 +80,17 @@ const host = url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
     margin-bottom: 1.2rem;
   }
   h2 {
-    font-size: clamp(28px, 3.2vw, 46px);
-    line-height: 1;
-    letter-spacing: -0.03em;
+    font-weight: 700;
+    font-size: var(--fs-h2);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
   }
   .head a:hover {
     color: var(--cs-accent);
   }
   .devices {
+    padding: clamp(1rem, 3.5vw, 3rem);
+    background: var(--cs-panel);
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.3fr);
     gap: clamp(1rem, 2.5vw, 2rem);
@@ -180,16 +188,34 @@ const host = url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
     pointer-events: none;
   }
 
+  /* Phones get a postcard: the site's still and a way out to the real thing. */
+  .pocket {
+    display: none;
+  }
   @media (max-width: 760px) {
     .devices {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .devices > .window:has(+ .phone) {
       display: none;
     }
-    .phone {
-      width: min(100%, 300px);
-      margin-inline: auto;
+    .pocket {
+      position: relative;
+      display: block;
+      margin-inline: calc(-1 * var(--gutter));
+      background: var(--cs-panel);
+    }
+    .pocket img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+    .pocket-cta {
+      position: absolute;
+      left: var(--gutter);
+      bottom: 1rem;
+      padding: 0.55em 1em;
+      border-radius: 999px;
+      background: var(--cs-ink);
+      color: var(--cs-bg);
     }
   }
 </style>

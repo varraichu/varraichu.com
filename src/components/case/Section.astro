@@ -1,0 +1,83 @@
+---
+/**
+ * A chapter of the story, set like a magazine spread: a hairline across the
+ * top, the bold heading in the left columns, the text in the right ones.
+ * Margin illustrations (slot="aside") sit under the heading. Media marked
+ * wide (figures with wide, galleries, decisions, films) spans every column.
+ */
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+const id = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+---
+
+<section class="chapter" aria-labelledby={id}>
+  <div class="side">
+    <h2 id={id}>{title}</h2>
+    <slot name="aside" />
+  </div>
+  <slot />
+</section>
+
+<style>
+  .chapter {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    align-items: start;
+    margin-top: clamp(4.5rem, 10vw, 9rem);
+    padding-top: clamp(0.9rem, 1.6vw, 1.4rem);
+    border-top: 1.5px solid var(--cs-ink);
+  }
+  .side {
+    grid-column: 1 / span 4;
+    grid-row: 1 / span 40;
+    position: sticky;
+    top: 5rem;
+  }
+  h2 {
+    font-weight: 700;
+    font-size: var(--fs-h2);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+  }
+  .side :global(.sprinkle) {
+    margin-top: clamp(2rem, 5vw, 4rem);
+  }
+  /* Tall illustrations (pattern strips) shouldn't run down the whole page. */
+  .side :global(.sprinkle img) {
+    width: auto;
+    max-width: 100%;
+    max-height: 34svh;
+  }
+  /* Everything else reads in the right-hand columns... */
+  .chapter > :global(*:not(.side)) {
+    grid-column: 6 / span 7;
+    min-width: 0;
+  }
+  /* ...except media and decisions, which take the whole spread. */
+  .chapter > :global(.wide),
+  .chapter > :global(.decision),
+  .chapter > :global(.sprinkle.section-break) {
+    grid-column: 1 / -1;
+  }
+  .chapter:has(> :global(.decision)) .side {
+    grid-row: auto;
+    position: static;
+    margin-bottom: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  @media (max-width: 900px) {
+    .chapter {
+      display: block;
+    }
+    .side {
+      position: static;
+      margin-bottom: 1.2rem;
+    }
+    .side :global(.sprinkle) {
+      display: none;
+    }
+  }
+</style>

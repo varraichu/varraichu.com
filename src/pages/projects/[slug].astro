@@ -1,19 +1,27 @@
 ---
 /**
- * A case study. Each page wears its project's own brand colours, opens on the
- * hero clip, puts the live site in your hands, then tells the story.
- * No dates, no project type: just what it is and what was decided.
+ * A case study, laid out like a magazine feature. Each page wears its
+ * project's own brand colours: a masthead with the name, dek and a ruled
+ * facts strip, the hero clip, then the story on a 12-column grid. Chapters
+ * put the heading on the left and the text on the right; key decisions pin
+ * their reasoning beside the evidence; media sits on tinted plates.
  */
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SiteNav from '../../components/SiteNav.astro';
-import LiveSite from '../../components/case/LiveSite.astro';
 import FeatureGif from '../../components/case/FeatureGif.astro';
 import BeforeAfter from '../../components/case/BeforeAfter.astro';
 import Gallery from '../../components/case/Gallery.astro';
 import Sprinkle from '../../components/case/Sprinkle.astro';
 import CaseVideo from '../../components/case/CaseVideo.astro';
 import CaseHero from '../../components/case/CaseHero.astro';
+import CaseLive from '../../components/case/CaseLive.astro';
+import Section from '../../components/case/Section.astro';
+import Decision from '../../components/case/Decision.astro';
+import Figure from '../../components/case/Figure.astro';
+import Shot from '../../components/case/Shot.astro';
+import Lead from '../../components/case/Lead.astro';
+import TableScroll from '../../components/case/TableScroll.astro';
 import { projects } from '../../data/projects';
 import { sizeOf, stillFor } from '../../lib/media-size';
 
@@ -32,9 +40,6 @@ const dek = rest.join(':').trim();
 const pal = d.brand.palette;
 const heroPoster = stillFor(d.heroVideo);
 const heroSize = await sizeOf(heroPoster);
-
-// Shopify stores refuse to be framed.
-const embeddable = !/tinytrove/.test(d.links.live ?? '');
 
 const linkLabels: Record<string, string> = {
   live: 'Live site',
@@ -59,46 +64,63 @@ const nextName = next.title.split(':')[0];
     data-case
     style={`--cs-bg:${pal.background};--cs-ink:${pal.text};--cs-accent:${pal.accent};--cs-accent2:${pal.accent2 ?? pal.accent}`}
   >
-    <header class="intro">
+    <header class="masthead">
       <h1>
         <span class="name">{name}</span>
         <span class="dek">{dek}</span>
       </h1>
       <p class="summary">{d.summary}</p>
-      <dl class="facts">
-        {
-          d.stack.length > 0 && (
-            <div>
-              <dt>Built with</dt>
-              <dd>{d.stack.join(', ')}</dd>
-            </div>
-          )
-        }
-        <div>
-          <dt>Links</dt>
-          <dd>
-            {
-              Object.entries(d.links).map(([k, url], i) => (
-                <>
-                  {i > 0 && ', '}
-                  <a href={url} target="_blank" rel="noopener">
-                    {linkLabels[k] ?? k} ↗
-                  </a>
-                </>
-              ))
-            }
-          </dd>
-        </div>
-        {
-          d.credits && (
-            <div>
-              <dt>Credits</dt>
-              <dd>{d.credits}</dd>
-            </div>
-          )
-        }
-      </dl>
     </header>
+
+    <dl class="facts">
+      {
+        d.role && (
+          <div>
+            <dt>Role</dt>
+            <dd>{d.role}</dd>
+          </div>
+        )
+      }
+      {
+        d.timeline && (
+          <div>
+            <dt>Timeline</dt>
+            <dd>{d.timeline}</dd>
+          </div>
+        )
+      }
+      {
+        d.stack.length > 0 && (
+          <div>
+            <dt>Built with</dt>
+            <dd>{d.stack.join(', ')}</dd>
+          </div>
+        )
+      }
+      <div>
+        <dt>Links</dt>
+        <dd>
+          {
+            Object.entries(d.links).map(([k, url], i) => (
+              <>
+                {i > 0 && ', '}
+                <a href={url} target="_blank" rel="noopener">
+                  {linkLabels[k] ?? k} ↗
+                </a>
+              </>
+            ))
+          }
+        </dd>
+      </div>
+      {
+        d.credits && (
+          <div class="credits">
+            <dt>Credits</dt>
+            <dd>{d.credits}</dd>
+          </div>
+        )
+      }
+    </dl>
 
     <figure class="hero" data-hero>
       <video
@@ -114,22 +136,10 @@ const nextName = next.title.split(':')[0];
         aria-label={`${name} in motion`}></video>
     </figure>
 
-    {
-      d.links.live && (
-        <div class="wrap">
-          <LiveSite
-            url={d.links.live}
-            title={name}
-            embeddable={embeddable}
-            fallbackVideo={d.heroVideo}
-            fallbackPoster={heroPoster}
-          />
-        </div>
-      )
-    }
-
-    <div class="wrap prose">
-      <Content components={{ CaseHero, FeatureGif, BeforeAfter, Gallery, Sprinkle, CaseVideo }} />
+    <div class="story">
+      <Content
+        components={{ CaseHero, CaseLive, Section, Decision, Figure, Shot, Lead, TableScroll, FeatureGif, BeforeAfter, Gallery, Sprinkle, CaseVideo }}
+      />
     </div>
   </article>
 
@@ -164,78 +174,113 @@ const nextName = next.title.split(':')[0];
     scale: var(--read, 0) 1;
   }
 
+  /* ---------- the page: one editorial grid, brand colours ---------- */
   .case {
-    --wrap: min(1040px, 100% - 2 * var(--gutter));
+    --wrap: min(1440px, 100% - 2 * var(--gutter));
+    --col-gap: clamp(14px, 1.8vw, 28px);
+    --fs-display: clamp(54px, 14vw, 200px);
+    --fs-h2: clamp(32px, 3.9vw, 60px);
+    --fs-h3: clamp(21px, 1.75vw, 28px);
+    --fs-lead: clamp(21px, 2.15vw, 33px);
+    --fs-body: clamp(16px, 0.3vw + 13.5px, 18.5px);
+    --fs-small: clamp(12.5px, 0.15vw + 11.5px, 14px);
+    --cs-panel: color-mix(in oklab, var(--cs-accent) 14%, var(--cs-bg));
+    --cs-accent-ink: color-mix(in oklab, var(--cs-accent) 72%, var(--cs-ink));
+    --rule: color-mix(in srgb, var(--cs-ink) 28%, transparent);
+    counter-reset: fig;
     background: var(--cs-bg);
     color: var(--cs-ink);
     padding-bottom: clamp(4rem, 10vw, 8rem);
     overflow-x: clip;
   }
   .case :global(a:hover) {
-    color: var(--cs-accent);
+    color: var(--cs-accent-ink);
   }
   .case :global(::selection) {
     background: var(--cs-accent);
     color: var(--cs-bg);
   }
-  .wrap {
-    position: relative;
+
+  /* ---------- masthead ---------- */
+  .masthead,
+  .facts,
+  .hero,
+  .story {
     width: var(--wrap);
     margin-inline: auto;
   }
-
-  /* ---------- intro ---------- */
-  .intro {
-    width: var(--wrap);
-    margin-inline: auto;
-    padding-top: clamp(5.5rem, 13vh, 8.5rem);
-    padding-bottom: clamp(2rem, 5vw, 3.5rem);
+  .masthead {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    gap: 1.5rem clamp(1.5rem, 5vw, 5rem);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--col-gap);
     align-items: end;
+    padding-top: clamp(5.5rem, 14vh, 9rem);
   }
   h1 {
-    grid-column: 1 / -1;
-    display: grid;
-    gap: 0.4em;
+    display: contents;
   }
   .name {
+    grid-column: 1 / -1;
     display: block;
-    font-size: clamp(52px, 10vw, 156px);
-    line-height: 0.82;
-    letter-spacing: -0.055em;
+    margin-left: -0.05em;
+    font-weight: 700;
+    font-size: var(--fs-display);
+    line-height: 0.8;
+    letter-spacing: -0.06em;
+    overflow-wrap: break-word;
   }
   .dek {
-    max-width: 22em;
-    font-size: clamp(17px, 1.5vw, 23px);
-    line-height: 1.15;
+    grid-column: 1 / span 7;
+    margin-top: clamp(1rem, 2.2vw, 2rem);
+    font-size: var(--fs-lead);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
   .summary {
+    grid-column: 9 / span 4;
     margin: 0;
-    max-width: 30em;
+    font-size: var(--fs-body);
+    line-height: 1.4;
+    text-wrap: pretty;
   }
+
+  /* ---------- facts strip ---------- */
   .facts {
-    margin: 0;
     display: grid;
-    gap: 0.5em;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+    margin-top: clamp(2rem, 4.5vw, 3.75rem);
+    margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+    border-top: 1.5px solid var(--cs-ink);
+    border-bottom: 1px solid var(--rule);
+    font-size: var(--fs-small);
+    line-height: 1.35;
   }
   .facts div {
-    display: grid;
-    grid-template-columns: 6.5em 1fr;
-    gap: 1em;
+    padding: 0.8em 0 1em;
+  }
+  .facts .credits {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--rule);
   }
   dt {
-    opacity: 0.6;
+    margin-bottom: 0.3em;
+    font-weight: 700;
   }
   dd {
     margin: 0;
+    max-width: 34em;
+  }
+  dd a {
+    text-decoration: underline;
+    text-decoration-color: var(--cs-accent);
+    text-underline-offset: 0.2em;
   }
 
   /* ---------- hero ---------- */
   .hero {
-    width: var(--wrap);
-    margin: 0 auto;
+    margin-block: 0;
     transform-origin: 50% 0;
   }
   .hero video {
@@ -245,123 +290,101 @@ const nextName = next.title.split(':')[0];
   }
 
   /* ---------- the story ---------- */
-  .prose {
-    --col: min(36rem, 100%);
+  .story {
+    font-size: var(--fs-body);
     line-height: 1.5;
   }
-  /* Text sits in a reading column; media breaks out to the full width. */
-  .prose > :global(*) {
-    position: relative;
-    z-index: 1;
-    max-width: var(--col);
-    margin-inline: auto;
+  .story :global(p) {
+    margin-block: 0 1.05em;
   }
-  .prose > :global(figure),
-  .prose > :global(.gallery),
-  .prose > :global(p:has(> img)),
-  .prose > :global(.band),
-  .prose > :global(.sprinkle) {
-    max-width: none;
+  /* Body text in a chapter keeps a reading measure. */
+  .story :global(.chapter > p),
+  .story :global(.chapter > ul) {
+    max-width: 36em;
   }
-  .prose > :global(.sprinkle.margin-left),
-  .prose > :global(.sprinkle.margin-right) {
-    position: absolute;
-    margin: 0;
+  /* A lone italic line is a note (e.g. credits under the standfirst). */
+  .story > :global(p:has(> em:only-child)) {
+    margin-top: 1.25rem;
+    max-width: 44em;
+    font-size: var(--fs-small);
   }
-  .prose :global(p) {
-    margin-block: 0 1.1em;
-  }
-  .prose :global(p:has(> img)) {
-    margin-block: clamp(2rem, 5vw, 3.5rem) 0;
-  }
-  /* No single image taller than ~80% of the screen; it keeps its shape. */
-  .prose :global(p > img) {
-    display: block;
-    width: auto;
-    max-width: 100%;
-    height: auto;
-    max-height: 72svh;
-    margin-inline: auto;
-  }
-  .prose > :global(.band) {
-    max-width: none;
-    margin-inline: calc(50% - 50vw);
-  }
-  .prose > :global(figure),
-  .prose > :global(.gallery) {
-    margin-block: clamp(2rem, 5vw, 3.5rem) 0;
-  }
-  /* The italic line under each piece of media is its caption. */
-  .prose :global(p:has(> em:only-child)) {
-    margin-top: 0.7em;
-    font-size: 0.85em;
-    opacity: 0.7;
-  }
-  .prose :global(p:has(> em:only-child) em) {
+  .story > :global(p:has(> em:only-child) em) {
     font-style: normal;
   }
-  .prose :global(h2) {
-    margin: clamp(4rem, 10vw, 8rem) auto 1.2rem;
-    font-size: clamp(32px, 4.6vw, 68px);
-    line-height: 0.95;
-    letter-spacing: -0.045em;
-  }
-  .prose :global(h3) {
-    margin: clamp(3rem, 7vw, 5rem) auto 0.8rem;
-    font-size: clamp(19px, 1.7vw, 25px);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-  }
-  .prose :global(strong) {
+  .story :global(strong) {
     font-weight: 700;
   }
-  .prose :global(ul) {
-    padding-left: 1.1em;
-  }
-  .prose :global(li) {
-    margin-bottom: 0.4em;
-  }
-  .prose :global(li::marker) {
-    color: var(--cs-accent);
-  }
-  .prose :global(code) {
+  .story :global(code) {
     font-size: 0.9em;
   }
-  .prose :global(a) {
+  .story :global(a) {
     text-decoration: underline;
     text-decoration-color: var(--cs-accent);
     text-underline-offset: 0.2em;
   }
+  .story :global(ul) {
+    padding-left: 1.1em;
+  }
+  .story :global(li) {
+    margin-bottom: 0.4em;
+  }
+  .story :global(li::marker) {
+    color: var(--cs-accent-ink);
+  }
+  /* Outcome-style lists in a chapter: ruled rows, like a results table. */
+  .story :global(.chapter > ul) {
+    padding: 0;
+    margin: 0 0 1.5em;
+    list-style: none;
+    border-bottom: 1px solid var(--rule);
+  }
+  .story :global(.chapter > ul > li) {
+    margin: 0;
+    padding: 0.75em 0;
+    border-top: 1px solid var(--rule);
+  }
+  .story > :global(.band) {
+    margin-inline: calc(50% - 50vw);
+  }
 
-  /* Process notes: a drawer. */
-  .prose :global(details) {
-    margin-top: clamp(3rem, 7vw, 5rem);
+  /* ---------- process notes: back matter ---------- */
+  .story > :global(details) {
+    margin-top: clamp(4.5rem, 10vw, 9rem);
     border-top: 1.5px solid var(--cs-ink);
     border-bottom: 1.5px solid var(--cs-ink);
   }
-  .prose :global(summary) {
+  .story :global(summary) {
     display: flex;
     justify-content: space-between;
+    align-items: baseline;
     gap: 1rem;
     padding: 1em 0;
+    font-weight: 700;
+    font-size: var(--fs-h3);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
     cursor: pointer;
     list-style: none;
   }
-  .prose :global(summary::-webkit-details-marker) {
+  .story :global(summary::-webkit-details-marker) {
     display: none;
   }
-  .prose :global(summary::after) {
+  .story :global(summary::after) {
     content: '+';
-    color: var(--cs-accent);
+    color: var(--cs-accent-ink);
     transition: rotate 250ms;
   }
-  .prose :global(details[open] summary::after) {
+  .story :global(details[open] summary::after) {
     rotate: 45deg;
   }
-  .prose :global(details > :not(summary)) {
+  .story :global(details > :not(summary)) {
+    max-width: 40em;
+    margin-left: calc((100% + var(--col-gap)) * 5 / 12);
+  }
+  .story :global(details > .plate) {
     max-width: none;
   }
-  .prose :global(details[open]) {
+  .story :global(details[open]) {
     padding-bottom: 1.5em;
   }
 
@@ -395,6 +418,7 @@ const nextName = next.title.split(':')[0];
     padding: clamp(3rem, 8vw, 6rem) var(--gutter);
     background: var(--n-bg);
     color: var(--n-ink);
+    border-top: 1.5px solid var(--n-ink);
     overflow: hidden;
   }
   .next:hover {
@@ -402,14 +426,15 @@ const nextName = next.title.split(':')[0];
   }
   .next-label {
     grid-column: 1;
-    opacity: 0.6;
+    font-weight: 700;
   }
   .next-name {
     grid-column: 1;
     white-space: nowrap;
-    font-size: clamp(36px, 6vw, 100px);
+    font-weight: 700;
+    font-size: clamp(40px, 7.5vw, 128px);
     line-height: 0.85;
-    letter-spacing: -0.055em;
+    letter-spacing: -0.06em;
     transition: translate 400ms cubic-bezier(0.2, 0.75, 0.45, 1.1);
   }
   .next:hover .next-name {
@@ -426,9 +451,41 @@ const nextName = next.title.split(':')[0];
     scale: 1.04;
   }
 
-  @media (max-width: 760px) {
-    .intro {
-      grid-template-columns: minmax(0, 1fr);
+  @media (max-width: 1100px) {
+    .dek {
+      grid-column: 1 / span 7;
+    }
+    .summary {
+      grid-column: 8 / span 5;
+    }
+  }
+  @media (max-width: 900px) {
+    .masthead {
+      display: block;
+    }
+    .name {
+      line-height: 0.85;
+    }
+    .summary {
+      margin-top: 1.25rem;
+    }
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .facts div + div:nth-child(odd) {
+      border-top: 1px solid var(--rule);
+    }
+    .facts div:nth-child(2) {
+      border-top: 0;
+    }
+    .facts div:nth-child(n + 3) {
+      border-top: 1px solid var(--rule);
+    }
+    .hero {
+      width: 100%;
+    }
+    .story :global(details > :not(summary)) {
+      margin-left: 0;
     }
     .next {
       grid-template-columns: minmax(0, 1fr);

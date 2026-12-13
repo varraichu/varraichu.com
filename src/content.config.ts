@@ -10,6 +10,8 @@ const caseStudies = defineCollection({
       title: z.string(),
       slug: z.string(),
       summary: z.string(),
+      role: z.string().optional(),
+      timeline: z.string().optional(),
       stack: z.array(z.string()).default([]),
       links: z.record(z.string(), z.string()).default({}),
       credits: z.string().optional(),

@@ -52,12 +52,8 @@ const phone = isPhone(after, a);
     margin-inline: auto;
   }
   .pair img {
-    max-height: 70svh;
+    max-height: var(--max-h, 70svh);
     object-fit: contain;
-  }
-  .phone {
-    max-width: 320px;
-    margin-inline: auto;
   }
   .frame {
     position: relative;
@@ -121,6 +117,7 @@ const phone = isPhone(after, a);
     margin: 0;
     opacity: 0;
     cursor: ew-resize;
+    touch-action: pan-y;
   }
   .frame:has(input:focus-visible) .handle::after {
     outline: 2px solid var(--cs-ink);

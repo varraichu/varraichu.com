@@ -48,6 +48,7 @@ const port = posterPortrait ? await sizeOf(posterPortrait) : null;
 
 <style>
   .film {
+    width: 100%;
     margin: 0;
   }
   video {
@@ -57,7 +58,9 @@ const port = posterPortrait ? await sizeOf(posterPortrait) : null;
   }
   .port {
     display: none;
-    max-width: 320px;
+    width: auto;
+    max-width: 100%;
+    max-height: 70svh;
     margin-inline: auto;
   }
   @media (max-width: 640px) {

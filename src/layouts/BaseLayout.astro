@@ -32,8 +32,8 @@ const {
 <style is:global>
   /*
    * Neoneo-style system: Helvetica, one size, one weight. Hierarchy comes
-   * from position and space; links go gray on hover. The cap's orange is the
-   * only colour, kept to selection and focus.
+   * from position and space. One accent, orange: link hovers, the hero's
+   * links, the sticker, the ring cursor, selection and focus.
    */
   :root {
     --bg: #f2f3f4;
@@ -76,7 +76,7 @@ const {
     transition: color 150ms ease-in-out;
   }
   a:hover {
-    color: var(--hover);
+    color: var(--accent);
   }
   ::selection {
     background: var(--accent);

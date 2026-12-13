@@ -1,34 +1,45 @@
 /**
- * Homepage ring: project cards orbit the standing photo on an ellipse tilted
- * so it rises to the right. The near half of the ring (lower on screen) sits
- * above the photo, the far half below it, so cards pass in front of and
- * behind him.
+ * Projects ring: cards orbit the standing photo on an ellipse tilted so it
+ * rises to the right. The near half of the ring (lower on screen) sits above
+ * the photo, the far half below it, so cards pass in front of and behind him.
  *
- * Drifts slowly; scrolling speeds it up; hovering or focusing a card eases it
- * to a stop and plays that card's loop. Reduced motion and phones get the
- * same ring, standing still.
+ * - Drifts slowly on its own; scrolling nudges it.
+ * - Drag anywhere on the stage to spin it; let go and it coasts, then settles
+ *   back to the drift. A drag never counts as a click on a card.
+ * - Hover or focus a card: the ring eases to a stop and the card's loop plays.
+ * - An orange bubble follows the mouse: "Spin" on the stage, "Open" on a card.
+ * - Reduced motion: no drift or coasting, but dragging still turns it.
  */
 import { gsap, lenis, prefersReducedMotion } from './motion';
 
 const TILT = (-28 * Math.PI) / 180; // negative: rises to the right (screen y points down)
 const BASE_SPEED = (Math.PI * 2) / 50; // one lap every 50s
-const SCROLL_GAIN = 0.035; // extra rad/s per px/frame of scroll velocity
+const SCROLL_GAIN = 0.03; // extra rad/s per px/frame of scroll velocity
 const NEAR_SCALE = 1;
-const FAR_SCALE = 0.72;
+const FAR_SCALE = 0.7;
+const CLICK_SLOP = 6; // px of movement before a press becomes a drag
 
 export function initRing(root: HTMLElement) {
   const stage = root.querySelector<HTMLElement>('.stage')!;
   const me = root.querySelector<HTMLImageElement>('.me')!;
+  const cursor = root.querySelector<HTMLElement>('.cursor')!;
+  const cursorLabel = cursor.querySelector('.label')!;
   const orbs = [...root.querySelectorAll<HTMLElement>('.orb')];
   const n = orbs.length;
-  const still = prefersReducedMotion || matchMedia('(max-width: 700px)').matches;
+  const drift = prefersReducedMotion ? 0 : BASE_SPEED;
 
-  // Start with a card resting front-left, so the first frame looks composed.
   // Standing still, park cards on the diagonals so none hides fully behind him.
-  let angle = still ? Math.PI / 4 : 0.55;
-  let speed = still ? 0 : BASE_SPEED;
-  let held = 0; // cards currently hovered or focused
+  let angle = prefersReducedMotion ? Math.PI / 4 : 0.55;
+  let speed = drift;
+  let held = 0; // cards hovered or focused
   let visible = true;
+
+  // Drag state.
+  let dragging = false;
+  let pressX = 0;
+  let lastX = 0;
+  let lastT = 0;
+  let dragVel = 0; // rad/s at release
 
   let cx = 0, cy = 0, rx = 0, ry = 0;
   const sizes = orbs.map(() => ({ w: 0, h: 0 }));
@@ -36,11 +47,9 @@ export function initRing(root: HTMLElement) {
   function measure() {
     const s = stage.getBoundingClientRect();
     const m = me.getBoundingClientRect();
-    // The photo's subject is slightly right of the image's middle; ring
-    // centre sits at chest height.
-    cx = m.left - s.left + m.width * 0.52;
-    cy = m.top - s.top + m.height * 0.4;
-    rx = s.width < 700 ? s.width * 0.47 : Math.min(s.width * 0.42, m.height * 0.58);
+    cx = m.left - s.left + m.width * 0.5;
+    cy = m.top - s.top + m.height * 0.36; // about chest height
+    rx = s.width < 700 ? s.width * 0.46 : Math.min(s.width * 0.4, m.height * 0.52);
     ry = rx * 0.34;
     orbs.forEach((o, i) => {
       sizes[i].w = o.offsetWidth;
@@ -66,12 +75,13 @@ export function initRing(root: HTMLElement) {
   }
 
   function tick(_t: number, deltaMs: number) {
-    if (!visible) return;
+    if (!visible || dragging) return;
     const dt = Math.min(deltaMs, 64) / 1000;
-    const scroll = Math.abs(lenis?.velocity ?? 0);
-    const target = held > 0 ? 0 : BASE_SPEED + scroll * SCROLL_GAIN;
-    speed += (target - speed) * Math.min(1, dt * 4);
-    if (target === 0 && speed < 1e-3) {
+    const scroll = prefersReducedMotion ? 0 : Math.abs(lenis?.velocity ?? 0);
+    const target = held > 0 ? 0 : drift + scroll * SCROLL_GAIN;
+    // Coast after a throw: ease from the throw speed back toward the drift.
+    speed += (target - speed) * Math.min(1, dt * (held > 0 ? 4 : 1.6));
+    if (target === 0 && Math.abs(speed) < 1e-3) {
       if (speed === 0) return; // fully stopped: nothing to redraw
       speed = 0;
     }
@@ -79,7 +89,63 @@ export function initRing(root: HTMLElement) {
     place();
   }
 
-  // Hover / focus: stop the ring, play that card's loop.
+  // ---- drag to spin ----
+  // Moving right on the near half should carry cards right: angle goes down.
+  const toAngle = (dx: number) => -dx / Math.max(rx, 1);
+
+  // Capture the pointer only once a press turns into a drag: capturing on
+  // press would retarget the click away from the card's link.
+  let pressed = -1;
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    pressed = e.pointerId;
+    pressX = lastX = e.clientX;
+    lastT = performance.now();
+    dragVel = 0;
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== pressed) return;
+    if (!dragging && Math.abs(e.clientX - pressX) < CLICK_SLOP) return;
+    if (!dragging) {
+      dragging = true;
+      root.dataset.dragging = '';
+      stage.setPointerCapture(e.pointerId);
+    }
+    const now = performance.now();
+    const d = toAngle(e.clientX - lastX);
+    angle += d;
+    const dt = Math.max(now - lastT, 1) / 1000;
+    dragVel = dragVel * 0.6 + (d / dt) * 0.4;
+    lastX = e.clientX;
+    lastT = now;
+    place();
+  });
+  const endDrag = (e: PointerEvent) => {
+    if (e.pointerId === pressed) pressed = -1;
+    if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
+    if (!dragging) return;
+    // Let the click that follows this pointerup see that it was a drag.
+    requestAnimationFrame(() => {
+      dragging = false;
+      delete root.dataset.dragging;
+    });
+    speed = prefersReducedMotion ? 0 : gsap.utils.clamp(-12, 12, dragVel);
+  };
+  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointercancel', endDrag);
+  // A drag that ends on a card must not open it.
+  stage.addEventListener(
+    'click',
+    (e) => {
+      if (dragging) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    },
+    true,
+  );
+
+  // ---- hover / focus a card: stop, play its loop ----
   orbs.forEach((o) => {
     const media = o.querySelector<HTMLElement>('.media')!;
     let video: HTMLVideoElement | null = null;
@@ -99,12 +165,42 @@ export function initRing(root: HTMLElement) {
       video?.pause();
     };
     const a = o.querySelector('a')!;
-    a.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && on());
-    a.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && off());
+    a.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') {
+        on();
+        root.dataset.cursor = 'open';
+        cursorLabel.textContent = 'Open';
+      }
+    });
+    a.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') {
+        off();
+        root.dataset.cursor = 'spin';
+        cursorLabel.textContent = 'Spin';
+      }
+    });
     a.addEventListener('focus', on);
     a.addEventListener('blur', off);
   });
 
+  // ---- orange cursor bubble ----
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const qx = gsap.quickTo(cursor, 'x', { duration: prefersReducedMotion ? 0 : 0.25, ease: 'power3.out' });
+    const qy = gsap.quickTo(cursor, 'y', { duration: prefersReducedMotion ? 0 : 0.25, ease: 'power3.out' });
+    stage.addEventListener('pointerenter', (e) => {
+      gsap.set(cursor, { x: e.clientX, y: e.clientY });
+      root.dataset.cursor = root.dataset.cursor || 'spin';
+    });
+    stage.addEventListener('pointermove', (e) => {
+      qx(e.clientX);
+      qy(e.clientY);
+    });
+    stage.addEventListener('pointerleave', () => {
+      if (!dragging) delete root.dataset.cursor;
+    });
+  }
+
+  // ---- start ----
   const start = () => {
     measure();
     place();
@@ -118,8 +214,6 @@ export function initRing(root: HTMLElement) {
     place();
   }).observe(stage);
 
-  if (!still) {
-    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(root);
-    gsap.ticker.add(tick);
-  }
+  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(root);
+  gsap.ticker.add(tick);
 }

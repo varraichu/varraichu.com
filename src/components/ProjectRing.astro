@@ -1,8 +1,9 @@
 ---
 /**
- * Homepage hero: Qasim standing, project thumbnails orbiting him on a tilted
- * ring. Cards on the near half of the ring pass in front of him, cards on the
- * far half behind. Motion lives in src/lib/project-ring.ts.
+ * Projects section: Qasim standing, project thumbnails orbiting him on a
+ * tilted ring. Near-half cards pass in front of him, far-half behind. Drag to
+ * spin (with momentum), scroll nudges it, hover a card to stop and play it.
+ * Motion lives in src/lib/project-ring.ts.
  */
 import { Image, getImage } from 'astro:assets';
 import me from '../assets/me/standing.png';
@@ -18,10 +19,9 @@ const cards = await Promise.all(
 );
 ---
 
-<section class="hero" aria-labelledby="hero-statement" data-ring>
-  <p id="hero-statement" class="statement">
-    Qasim Anwar is a designer and software engineer in Lahore, working on human–computer interaction and creative
-    computing. Software engineer at GoSaaS. Computer Science at LUMS, 2025.
+<section id="work" class="work" aria-labelledby="work-line" data-ring>
+  <p id="work-line" class="line">
+    Things I’ve designed and built lately, in orbit. <span class="mute">Grab the ring to spin it.</span>
   </p>
 
   <div class="stage">
@@ -47,16 +47,15 @@ const cards = await Promise.all(
     <Image
       class="me"
       src={me}
-      alt="Qasim Anwar in an orange cap, headphones and a white T-shirt, taking a mirror selfie."
-      widths={[360, 720, 1080, 1440]}
-      sizes="(max-width: 700px) 60vw, 38vh"
-      loading="eager"
-      fetchpriority="high"
+      alt="Qasim Anwar standing with his hands in his pockets, in a brown shirt and dark trousers."
+      widths={[300, 600, 900]}
+      sizes="(max-width: 700px) 30vw, 22vh"
       draggable="false"
     />
   </div>
 
-  <a class="cue" href="#work">Index ↓</a>
+  <a class="all" href="/projects">View all projects →</a>
+  <div class="cursor" aria-hidden="true"><span class="bubble"><span class="label">Spin</span></span></div>
 </section>
 
 <script>
@@ -66,21 +65,25 @@ const cards = await Promise.all(
 </script>
 
 <style>
-  .hero {
+  .work {
     position: relative;
     height: 100svh;
-    min-height: 560px;
+    min-height: 620px;
     overflow: hidden;
+    scroll-margin-top: 0;
   }
-  .statement {
+  .line {
     position: absolute;
     z-index: 5;
-    top: calc(var(--gutter) + 3.2em);
+    top: var(--gutter);
     left: var(--gutter);
-    max-width: 21em;
+    max-width: 22em;
     margin: 0;
   }
-  .cue {
+  .mute {
+    color: var(--mute);
+  }
+  .all {
     position: absolute;
     z-index: 5;
     right: var(--gutter);
@@ -92,9 +95,15 @@ const cards = await Promise.all(
     inset: 0;
     opacity: 0;
     transition: opacity 400ms ease-in-out;
+    cursor: grab;
+    touch-action: pan-y; /* vertical swipes still scroll the page */
   }
-  .hero[data-ready] .stage {
+  .work[data-ready] .stage {
     opacity: 1;
+  }
+  .work[data-dragging] .stage,
+  .work[data-dragging] .orb a {
+    cursor: grabbing;
   }
   /* No stacking context here, so each card can sit above or below the photo. */
   .ring {
@@ -106,8 +115,8 @@ const cards = await Promise.all(
     position: absolute;
     z-index: 2;
     left: 50%;
-    bottom: 0;
-    height: 86%;
+    bottom: 2%;
+    height: 88%;
     width: auto;
     transform: translateX(-50%);
     user-select: none;
@@ -118,7 +127,7 @@ const cards = await Promise.all(
     position: absolute;
     top: 0;
     left: 0;
-    width: calc(clamp(84px, 12vw, 210px) * var(--k));
+    width: calc(clamp(96px, 14vw, 250px) * var(--k));
     will-change: transform;
   }
   .orb a {
@@ -130,6 +139,12 @@ const cards = await Promise.all(
     display: block;
     overflow: hidden;
     background: rgb(14 13 11 / 0.06);
+    transition: outline-color 150ms;
+    outline: 2px solid transparent;
+    outline-offset: 3px;
+  }
+  .orb a:hover .media {
+    outline-color: var(--accent);
   }
   .media img,
   .media :global(video) {
@@ -140,17 +155,18 @@ const cards = await Promise.all(
     object-fit: cover;
     user-select: none;
   }
-  /* Caption appears on hover or focus, beside the card, at body size. */
+  /* Caption appears on hover or focus, under the card. */
   .cap {
     position: absolute;
     top: 100%;
     left: 0;
     width: max-content;
     max-width: 18em;
-    padding-top: 0.4em;
+    padding-top: 0.5em;
     opacity: 0;
     transition: opacity 150ms ease-in-out;
     pointer-events: none;
+    color: var(--ink);
   }
   .cap > span {
     display: block;
@@ -162,21 +178,55 @@ const cards = await Promise.all(
   .orb a:focus-visible .cap {
     opacity: 1;
   }
-  .orb a:hover {
-    color: inherit;
-  }
   .orb a:focus-visible {
     outline-offset: 4px;
   }
 
-  @media (max-width: 700px) {
-    .statement {
-      max-width: none;
-      right: var(--gutter);
-      top: calc(var(--gutter) + 4.2em); /* nav wraps to two lines here */
+  /* Orange bubble that follows the mouse over the ring: "Spin" / "Open". */
+  /* GSAP moves .cursor; CSS sizes the .bubble inside, so the two never fight. */
+  .cursor {
+    position: fixed;
+    z-index: 20;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .bubble {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 4.2em;
+    aspect-ratio: 1;
+    margin: -2.1em 0 0 -2.1em;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    scale: 0;
+    transition: scale 200ms cubic-bezier(0.2, 0.75, 0.45, 1.1);
+  }
+  .work[data-cursor] .bubble {
+    scale: 1;
+  }
+  .work[data-cursor='open'] .bubble {
+    scale: 0.8;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .work[data-cursor] .stage,
+    .work[data-cursor] .orb a {
+      cursor: none;
     }
+  }
+  @media not ((hover: hover) and (pointer: fine)) {
+    .cursor {
+      display: none;
+    }
+  }
+
+  @media (max-width: 700px) {
     .me {
-      height: 66%;
+      height: 74%;
     }
   }
 </style>

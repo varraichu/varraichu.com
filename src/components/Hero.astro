@@ -1,0 +1,143 @@
+---
+/**
+ * Homepage hero: the one-liner, links to Projects and the CV, and a printed
+ * portrait you can pick up and toss (it springs back). The orange sticker on
+ * it links to the contact flyer.
+ */
+import { Image } from 'astro:assets';
+import portrait from '../assets/me/portrait.jpg';
+---
+
+<section class="hero" aria-labelledby="hero-line">
+  <div class="copy">
+    <h1 id="hero-line">
+      Qasim Anwar is a designer and software engineer in Lahore, working on human–computer interaction and creative
+      computing.
+    </h1>
+    <p class="links">
+      <a class="cta" href="/projects">Projects →</a>
+      <a class="cta" href="/cv/QasimAnwar_CV.pdf" target="_blank" rel="noopener">CV ↗</a>
+    </p>
+  </div>
+
+  <div class="print-wrap">
+    <figure class="print" data-print>
+      <Image
+        src={portrait}
+        alt="Qasim Anwar laughing, in glasses and a black polo, in a café full of plants."
+        widths={[480, 800, 1200]}
+        sizes="(max-width: 760px) 80vw, 34vw"
+        loading="eager"
+        fetchpriority="high"
+        draggable="false"
+      />
+      <a class="sticker" href="#contact" draggable="false"><span>Say<br />hi!</span></a>
+    </figure>
+    <p class="hint" aria-hidden="true">(you can throw me)</p>
+  </div>
+</section>
+
+<script>
+  import { initPrint } from '../lib/hero-print';
+  const el = document.querySelector<HTMLElement>('[data-print]');
+  if (el) initPrint(el);
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--gutter);
+    padding: calc(var(--gutter) + 4em) var(--gutter) var(--gutter);
+  }
+  h1 {
+    font-size: clamp(28px, 3.3vw, 58px);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    max-width: 15em;
+  }
+  .links {
+    display: flex;
+    gap: 1.2em;
+    margin: 1.6em 0 0;
+  }
+  /* Orange underline that floods up into a highlight on hover. */
+  .cta {
+    padding: 0.05em 0.15em;
+    margin: 0 -0.15em;
+    background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 100% / 100% 2px;
+    transition: background-size 250ms cubic-bezier(0.2, 0.75, 0.45, 1.1), color 150ms;
+  }
+  .cta:hover {
+    color: #fff;
+    background-size: 100% 100%;
+  }
+
+  .print-wrap {
+    display: grid;
+    justify-items: center;
+    gap: 0.8em;
+  }
+  .print {
+    position: relative;
+    margin: 0;
+    width: min(100%, 52svh);
+    rotate: -3deg;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    will-change: transform;
+  }
+  .print:active {
+    cursor: grabbing;
+  }
+  .print :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+  }
+  .sticker {
+    position: absolute;
+    right: -1.4em;
+    top: 12%;
+    display: grid;
+    place-items: center;
+    width: 5.4em;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    text-align: center;
+    line-height: 1.05;
+    rotate: 14deg;
+    transition: rotate 250ms cubic-bezier(0.2, 0.75, 0.45, 1.1), scale 250ms cubic-bezier(0.2, 0.75, 0.45, 1.1);
+  }
+  .sticker:hover {
+    color: #fff;
+    rotate: -6deg;
+    scale: 1.08;
+  }
+  .hint {
+    margin: 0;
+    color: var(--mute);
+  }
+
+  @media (max-width: 760px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      gap: 2.5em;
+      padding-bottom: 3em;
+    }
+    .print {
+      width: min(78vw, 360px);
+    }
+    .sticker {
+      right: -0.8em;
+    }
+  }
+</style>

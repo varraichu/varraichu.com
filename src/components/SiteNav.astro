@@ -60,7 +60,8 @@ const links = [
     inset: 0 0 auto 0;
     pointer-events: none;
   }
-  .fixed > * {
+  /* :global so slotted children (the projects toggles) get clicks back too. */
+  .fixed > :global(*) {
     pointer-events: auto;
   }
   ul {

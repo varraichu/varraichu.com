@@ -1,9 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteNav from '../components/SiteNav.astro';
+import Hero from '../components/Hero.astro';
 import ProjectRing from '../components/ProjectRing.astro';
 import TearOffFlyer from '../components/TearOffFlyer.astro';
-import { projects } from '../data/projects';
 
 const experience = [
   { what: 'Associate Software Engineer, GoSaaS', when: '2025–now' },
@@ -22,27 +22,8 @@ const research = [
   <SiteNav variant="overlay" />
 
   <main>
+    <Hero />
     <ProjectRing />
-
-    <section id="work" class="block" aria-labelledby="work-label">
-      <h2 id="work-label" class="label">Index</h2>
-      <div class="body">
-        <ol class="rows">
-          {
-            projects.map((p) => (
-              <li>
-                <a href={`/projects/${p.slug}`}>
-                  <span>{p.title}</span>
-                  <span class="mute">{p.discipline}</span>
-                  <span class="mute year">{p.year}</span>
-                </a>
-              </li>
-            ))
-          }
-        </ol>
-        <p class="more"><a href="/projects">All projects →</a></p>
-      </div>
-    </section>
 
     <section id="about" class="block" aria-labelledby="about-label">
       <h2 id="about-label" class="label">About</h2>

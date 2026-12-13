@@ -1,14 +1,18 @@
 ---
 import 'lenis/dist/lenis.css';
+import { faviconDataUri } from '../lib/favicon';
 
 interface Props {
   title?: string;
   description?: string;
+  /** Favicon colour; case studies pass their accent. */
+  iconColor?: string;
 }
 
 const {
   title = 'Qasim Anwar',
   description = 'Qasim Anwar — designer and software engineer in Lahore, working in human–computer interaction and creative computing.',
+  iconColor,
 } = Astro.props;
 ---
 
@@ -19,6 +23,9 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href={iconColor ? faviconDataUri(iconColor) : '/favicon.svg'} />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body>
     <slot />

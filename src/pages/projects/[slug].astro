@@ -55,7 +55,7 @@ const next = all.find((e) => e.data.slug === order[(order.indexOf(d.slug) + 1) %
 const nextName = next.title.split(':')[0];
 ---
 
-<BaseLayout title={`${name} — Qasim Anwar`} description={d.summary}>
+<BaseLayout title={`${name} — Qasim Anwar`} description={d.summary} iconColor={pal.accent}>
   <SiteNav current="projects" variant="fixed" style={`--nav-bg:${pal.background};--nav-ink:${pal.text}`} />
   <div class="progress" aria-hidden="true"></div>
 

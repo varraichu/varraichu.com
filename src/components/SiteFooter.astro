@@ -1,11 +1,9 @@
 ---
 /**
- * Contact, closing the homepage like a back page: the email set big (its @ in
- * the cap's orange), one-click copy, then the same ruled rows as About for
- * everywhere else, and a plain foot line.
+ * Contact, closing the homepage like a back page: the email set big, then the
+ * same ruled rows as About for everywhere else, and a plain foot line.
  */
 const EMAIL = 'qasimanwarv5@gmail.com';
-const [user, domain] = EMAIL.split('@');
 
 const links = [
   { what: 'LinkedIn', detail: '/in/qasim-anwar', href: 'https://www.linkedin.com/in/qasim-anwar/' },
@@ -24,8 +22,7 @@ const links = [
   <div class="row say">
     <span class="label">Email</span>
     <div class="mail">
-      <a class="email" href={`mailto:${EMAIL}`}>{user}<span class="at">@</span>{domain}</a>
-      <button class="copy" type="button" data-copy={EMAIL}>Copy address</button>
+      <a class="email" href={`mailto:${EMAIL}`}>{EMAIL}</a>
     </div>
   </div>
 
@@ -51,20 +48,6 @@ const links = [
     <span>Lahore, Pakistan</span>
   </div>
 </footer>
-
-<script>
-  document.querySelectorAll<HTMLButtonElement>('.contact [data-copy]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(btn.dataset.copy!);
-        btn.textContent = 'Copied';
-      } catch {
-        btn.textContent = 'Couldn’t copy, select it instead';
-      }
-      setTimeout(() => (btn.textContent = 'Copy address'), 1600);
-    });
-  });
-</script>
 
 <style>
   .contact {
@@ -107,29 +90,7 @@ const links = [
     letter-spacing: -0.05em;
     white-space: nowrap;
   }
-  .at {
-    color: var(--accent);
-    transition: color 150ms ease-in-out;
-  }
   .email:hover {
-    color: var(--accent);
-  }
-  .email:hover .at {
-    color: var(--ink);
-  }
-  .copy {
-    margin-top: 0.9em;
-    padding: 0;
-    border: 0;
-    background: none;
-    font: inherit;
-    color: var(--mute);
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-underline-offset: 0.2em;
-    cursor: pointer;
-  }
-  .copy:hover {
     color: var(--accent);
   }
 

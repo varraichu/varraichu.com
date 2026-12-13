@@ -2,7 +2,8 @@
 /**
  * Site navigation, neoneo-style: plain text, one size, gray on hover.
  * `variant`: 'static' sits in the flow, 'overlay' floats over a hero,
- * 'fixed' stays pinned (the projects panorama). Anything slotted in goes
+ * 'fixed' stays pinned at the top on a strip of page colour (set --nav-bg /
+ * --nav-ink via `style` to match a page that isn't the site gray). Anything slotted in goes
  * at the right end (the projects page's view toggles).
  */
 interface Props {
@@ -10,9 +11,10 @@ interface Props {
   variant?: 'static' | 'overlay' | 'fixed';
   label?: string;
   class?: string;
+  style?: string;
 }
 
-const { current, variant = 'static', label = 'Main', class: extra } = Astro.props;
+const { current, variant = 'static', label = 'Main', class: extra, style } = Astro.props;
 
 const links = [
   { href: '/projects', label: 'Projects', key: 'projects' },
@@ -22,7 +24,7 @@ const links = [
 ];
 ---
 
-<nav class:list={['site-nav', variant, extra]} aria-label={label}>
+<nav class:list={['site-nav', variant, extra]} aria-label={label} style={style}>
   <a class="name" href="/" aria-current={current === 'home' ? 'page' : undefined}>Qasim Anwar</a>
   <ul>
     {
@@ -76,9 +78,11 @@ const links = [
   [aria-current='page'] {
     color: var(--hover);
   }
-  /* Over the panorama: one clean strip of page colour keeps it readable. */
+  /* Pinned: one clean strip of page colour keeps it readable over anything. */
   .fixed {
-    background: var(--bg);
+    z-index: 25;
+    background: var(--nav-bg, var(--bg));
+    color: var(--nav-ink, var(--ink));
     pointer-events: auto;
   }
 </style>

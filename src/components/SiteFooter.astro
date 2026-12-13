@@ -1,0 +1,230 @@
+---
+/**
+ * The colophon. Set like the back page of a magazine: a ruled label column on
+ * the left, the email as the one big line, small columns of links, and the
+ * printer's line at the foot. The email can be copied with one click.
+ */
+const EMAIL = 'qasimanwarv5@gmail.com';
+
+const columns = [
+  {
+    title: 'Elsewhere',
+    links: [
+      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/qasim-anwar/' },
+      { label: 'GitHub', href: 'https://github.com/varraichu' },
+      { label: 'Instagram', href: 'https://www.instagram.com/varraichu.png/' },
+    ],
+  },
+  {
+    title: 'Site',
+    links: [
+      { label: 'Projects', href: '/projects' },
+      { label: 'About', href: '/#about' },
+      { label: 'CV (PDF)', href: '/cv/QasimAnwar_CV.pdf' },
+    ],
+  },
+];
+const external = (href: string) => /^https?:|\.pdf$/.test(href);
+---
+
+<footer class="colophon" id="contact" aria-labelledby="contact-label">
+  <div class="row head">
+    <h2 id="contact-label" class="label">Contact</h2>
+    <p class="status"><span class="dot" aria-hidden="true"></span>Open to work</p>
+  </div>
+
+  <div class="row say">
+    <p class="kicker">Say hi, I reply fast.</p>
+    <div class="mail">
+      <a class="email" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+      <button class="copy" type="button" data-copy={EMAIL}>Copy</button>
+    </div>
+  </div>
+
+  <div class="row cols">
+    <span aria-hidden="true"></span>
+    <div class="cols-inner">
+    <p class="based">Based in Lahore, Pakistan. Working with people anywhere.</p>
+    {
+      columns.map((c) => (
+        <nav aria-label={c.title}>
+          <h3>{c.title}</h3>
+          <ul>
+            {c.links.map((l) => (
+              <li>
+                <a href={l.href} {...(external(l.href) ? { target: '_blank', rel: 'noopener' } : {})}>
+                  {l.label}
+                  {external(l.href) && ' ↗'}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))
+    }
+    </div>
+  </div>
+
+  <div class="row foot">
+    <span>© {new Date().getFullYear()} Qasim Anwar</span>
+    <span>Designed and built by me, set in Helvetica</span>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.colophon [data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy!);
+        btn.textContent = 'Copied!';
+      } catch {
+        btn.textContent = 'Select it';
+      }
+      setTimeout(() => (btn.textContent = 'Copy'), 1600);
+    });
+  });
+</script>
+
+<style>
+  .colophon {
+    padding: clamp(4rem, 10vh, 8rem) var(--gutter) var(--gutter);
+    scroll-margin-top: 1rem;
+  }
+  /* Same two-column rhythm as the About block: label left, content right. */
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: 1em var(--gutter);
+  }
+  .head {
+    align-items: baseline;
+    padding-top: 0.7em;
+    border-top: 1.5px solid var(--ink);
+  }
+  .label {
+    color: var(--mute);
+  }
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin: 0;
+  }
+  .dot {
+    width: 0.6em;
+    height: 0.6em;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.3;
+    }
+  }
+
+  .say {
+    align-items: end;
+    margin-top: clamp(2.5rem, 7vw, 5.5rem);
+  }
+  .kicker {
+    margin: 0;
+    color: var(--mute);
+  }
+  .mail {
+    container-type: inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5em 1.25em;
+    min-width: 0;
+  }
+  .email {
+    font-weight: 700;
+    /* sized to the column so the whole address always fits on one line */
+    font-size: clamp(20px, 8.2cqi, 108px);
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    white-space: nowrap;
+  }
+  .email:hover {
+    color: var(--accent);
+  }
+  .copy {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  .copy:hover {
+    color: var(--accent);
+  }
+
+  .cols-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5em var(--gutter);
+  }
+  .cols {
+    margin-top: clamp(3rem, 7vw, 5.5rem);
+    padding-top: 0.7em;
+    border-top: 1px solid rgb(14 13 11 / 0.15);
+  }
+  .based {
+    max-width: 22em;
+    margin: 0;
+  }
+  h3 {
+    margin: 0 0 0.4em;
+    color: var(--mute);
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li + li {
+    margin-top: 0.15em;
+  }
+
+  .foot {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    margin-top: clamp(3rem, 7vw, 5.5rem);
+    padding-top: 0.7em;
+    border-top: 1px solid rgb(14 13 11 / 0.15);
+    color: var(--mute);
+  }
+
+  @media (max-width: 760px) {
+    .row,
+    .foot {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .say {
+      gap: 0.6em;
+    }
+    .cols > span {
+      display: none;
+    }
+    .cols-inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      row-gap: 1.75em;
+    }
+    .based {
+      grid-column: 1 / -1;
+    }
+    .foot {
+      gap: 0.2em;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dot {
+      animation: none;
+    }
+  }
+</style>

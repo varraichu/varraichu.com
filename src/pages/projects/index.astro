@@ -37,7 +37,7 @@ const cards = await Promise.all(
     </script>
 
     <h1 class="visually-hidden">Projects</h1>
-    <SiteNav current="projects" class="bar">
+    <SiteNav current="projects" variant="fixed" class="bar">
       <div class="toggles">
         <button class="toggle" type="button" data-toggle="media" aria-label="Show photos" title="Show photos">
           <svg class="icon-photo" viewBox="0 0 24 24" aria-hidden="true">
@@ -109,32 +109,29 @@ const cards = await Promise.all(
 
   /* ---------- top bar (SiteNav) toggles ---------- */
   .toggles {
+    margin-left: auto;
+    background: var(--bg);
     display: flex;
-    gap: 0.1em;
+    gap: 0.25rem;
   }
   .toggle {
-    width: 2.2em;
-    height: 2.2em;
+    width: 40px;
+    height: 40px;
     display: grid;
     place-items: center;
     padding: 0;
     border: 0;
     border-radius: 999px;
     background: transparent;
-    color: #fff;
+    color: inherit;
     cursor: pointer;
-    transition: background 150ms ease-in-out;
   }
   .toggle:hover {
-    background: rgb(255 255 255 / 0.2);
-  }
-  .toggle:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 1px;
+    background: rgba(14, 13, 11, 0.07);
   }
   .toggle svg {
-    width: 1.45em;
-    height: 1.45em;
+    width: 22px;
+    height: 22px;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.5;

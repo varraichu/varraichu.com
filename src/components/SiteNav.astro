@@ -1,17 +1,18 @@
 ---
 /**
- * Site navigation: an orange island pinned to the top centre of every page.
- * The current page is a white pill. Anything slotted in (the projects page's
- * view toggles) sits at the end, after a thin divider.
+ * Site navigation, neoneo-style: plain text, one size, gray on hover.
+ * `variant`: 'static' sits in the flow, 'overlay' floats over a hero,
+ * 'fixed' stays pinned (the projects panorama). Anything slotted in goes
+ * at the right end (the projects page's view toggles).
  */
 interface Props {
   current?: 'home' | 'projects';
+  variant?: 'static' | 'overlay' | 'fixed';
+  label?: string;
   class?: string;
-  [key: string]: unknown;
 }
 
-const { current, class: extra } = Astro.props;
-const hasExtra = Astro.slots.has('default');
+const { current, variant = 'static', label = 'Main', class: extra } = Astro.props;
 
 const links = [
   { href: '/projects', label: 'Projects', key: 'projects' },
@@ -21,89 +22,63 @@ const links = [
 ];
 ---
 
-<nav class:list={['site-nav', extra]} aria-label="Main">
-  <a class="name" href="/" aria-current={current === 'home' ? 'page' : undefined}>
-    <span class="full">Qasim Anwar</span><span class="short" aria-hidden="true">QA</span>
-  </a>
-  {
-    links.map((l) => (
-      <a
-        href={l.href}
-        aria-current={current === l.key ? 'page' : undefined}
-        {...(l.key === 'cv' ? { target: '_blank', rel: 'noopener' } : {})}
-      >
-        {l.label}
-      </a>
-    ))
-  }
-  {
-    hasExtra && (
-      <>
-        <span class="divider" aria-hidden="true" />
-        <slot />
-      </>
-    )
-  }
+<nav class:list={['site-nav', variant, extra]} aria-label={label}>
+  <a class="name" href="/" aria-current={current === 'home' ? 'page' : undefined}>Qasim Anwar</a>
+  <ul>
+    {
+      links.map((l) => (
+        <li>
+          <a
+            href={l.href}
+            aria-current={current === l.key ? 'page' : undefined}
+            {...(l.key === 'cv' ? { target: '_blank', rel: 'noopener' } : {})}
+          >
+            {l.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <slot />
 </nav>
 
 <style>
   .site-nav {
-    position: fixed;
-    z-index: 40;
-    top: calc(var(--gutter) * 0.75);
-    left: 50%;
-    translate: -50% 0;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.1em;
-    padding: 0.3em;
-    border-radius: 999px;
-    background: var(--accent);
-    color: #fff;
-    font-size: 0.92em;
-    white-space: nowrap;
+    gap: 0.4em 2em;
+    padding: var(--gutter);
+    z-index: 10;
   }
-  a {
-    padding: 0.4em 0.85em;
-    border-radius: 999px;
-    transition:
-      background 150ms ease-in-out,
-      color 150ms ease-in-out;
+  .overlay {
+    position: absolute;
+    inset: 0 0 auto 0;
   }
-  a:hover {
-    color: #fff;
-    background: rgb(255 255 255 / 0.2);
+  .fixed {
+    position: fixed;
+    inset: 0 0 auto 0;
+    pointer-events: none;
   }
-  [aria-current='page'],
-  [aria-current='page']:hover {
-    background: #fff;
-    color: var(--accent);
+  /* :global so slotted children (the projects toggles) get clicks back too. */
+  .fixed > :global(*) {
+    pointer-events: auto;
   }
-  a:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 1px;
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.1em;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
-  .short {
-    display: none;
+  /* Neoneo marks where you are in gray, not bold. */
+  [aria-current='page'] {
+    color: var(--hover);
   }
-  .divider {
-    width: 1px;
-    height: 1.2em;
-    margin: 0 0.3em;
-    background: rgb(255 255 255 / 0.5);
-  }
-  @media (max-width: 520px) {
-    .site-nav {
-      font-size: 0.85em;
-    }
-    a {
-      padding: 0.4em 0.6em;
-    }
-    .full {
-      display: none;
-    }
-    .short {
-      display: inline;
-    }
+  /* Over the panorama: one clean strip of page colour keeps it readable. */
+  .fixed {
+    background: var(--bg);
+    pointer-events: auto;
   }
 </style>

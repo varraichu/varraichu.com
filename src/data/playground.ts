@@ -89,7 +89,37 @@ function rng(seed: number) {
 const rand = rng(7);
 const all: PlayItem[] = (raw as Omit<PlayItem, 'title'>[]).map((r) => ({ ...r, title: titleFor(r as never) }));
 
-/** Groups, in board order, with their filter keys. */
+// People doing people stuff in its own order (1, 3, 5 …), everything else shuffled.
+const byNumber = (a: PlayItem, b: PlayItem) => Number(a.file.replace(/\D/g, '')) - Number(b.file.replace(/\D/g, ''));
+const groups = [...new Set(all.map((r) => r.group))].map((g) =>
+  all.filter((r) => r.group === g).sort(g === 'People doing people stuff' ? byNumber : () => rand() - 0.5),
+);
+// Interleave the groups so neighbours differ.
+export const items: PlayItem[] = [];
+for (let i = 0; groups.some((g) => g.length); i++) {
+  const g = groups[i % groups.length];
+  if (g.length) items.push(g.shift()!);
+}
+
+/** Panorama: a loose grid with a fixed nudge per card. */
+const COLS = 9;
+const CELL = { w: 300, h: 330 };
+export const WORLD = { width: COLS * CELL.w + 120, height: Math.ceil(items.length / COLS) * CELL.h + 120 };
+
+export const layout = items.map((it, i) => {
+  const col = i % COLS;
+  const row = Math.floor(i / COLS);
+  const ar = it.w / it.h;
+  // Roughly equal area: squares 200 wide, tall pieces narrower, wide ones wider.
+  const panoWidth = Math.round(Math.min(260, Math.max(150, 200 * Math.sqrt(ar))));
+  return {
+    cx: Math.round(60 + CELL.w * (col + 0.5) + (rand() - 0.5) * 90 + (row % 2 ? 40 : -40)),
+    cy: Math.round(60 + CELL.h * (row + 0.5) + (rand() - 0.5) * 80),
+    panoWidth,
+  };
+});
+
+/** Groups, with their filter keys. */
 export const GROUPS = [
   { key: 'posters', name: 'Posters' },
   { key: 'retro', name: 'Retro posters' },
@@ -97,42 +127,3 @@ export const GROUPS = [
   { key: 'other', name: 'Odds and ends' },
 ] as const;
 export const groupKey = (name: string) => GROUPS.find((g) => g.name === name)?.key ?? 'other';
-
-const num = (f: string) => Number(f.replace(/\D/g, '')) || 0;
-// Each group stays together; People doing people stuff in its own order (1, 3, 5 …).
-export const items: PlayItem[] = GROUPS.flatMap((g) =>
-  all.filter((r) => r.group === g.name).sort((a, b) => (g.key === 'people' ? num(a.file) - num(b.file) : 0)),
-);
-
-/**
- * Panorama: the groups sit side by side as clusters, each three rows tall,
- * with a label over each and a gap between them. Cards get a fixed nudge.
- */
-const ROWS = 3;
-const CELL = { w: 300, h: 330 };
-const GAP = 220; // between clusters
-const TOP = 200; // room for the labels
-const LEFT = 80;
-
-export const layout: { cx: number; cy: number; panoWidth: number }[] = [];
-export const labels: { tag: string; text: string; x: number; y: number }[] = [];
-let x0 = LEFT;
-for (const g of GROUPS) {
-  const members = items.filter((r) => r.group === g.name);
-  const cols = Math.ceil(members.length / ROWS);
-  labels.push({ tag: g.key, text: g.name, x: x0 + 30, y: TOP - 70 });
-  members.forEach((it, j) => {
-    const col = Math.floor(j / ROWS);
-    const row = j % ROWS;
-    const ar = it.w / it.h;
-    // Roughly equal area: squares 200 wide, tall pieces narrower, wide ones wider.
-    const panoWidth = Math.round(Math.min(260, Math.max(150, 200 * Math.sqrt(ar))));
-    layout[items.indexOf(it)] = {
-      cx: Math.round(x0 + CELL.w * (col + 0.5) + (rand() - 0.5) * 70),
-      cy: Math.round(TOP + CELL.h * (row + 0.5) + (rand() - 0.5) * 60 + (col % 2 ? 30 : -30)),
-      panoWidth,
-    };
-  });
-  x0 += cols * CELL.w + GAP;
-}
-export const WORLD = { width: x0 - GAP + LEFT, height: TOP + ROWS * CELL.h + 80 };

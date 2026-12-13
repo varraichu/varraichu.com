@@ -14,9 +14,9 @@ type Media = 'video' | 'photo';
 type Point = { x: number; y: number };
 type Range = { min: number; max: number };
 
-const KEY_VIEW = 'projects:view';
+const KEY_VIEW = 'projects:view2';
 const KEY_MEDIA = 'projects:media';
-const KEY_PAN = 'projects:pan'; // world point at the middle of the screen + zoom
+const KEY_PAN = 'projects:pan2'; // world point at the middle of the screen + zoom
 const KEY_SEEN = 'projects:seen';
 
 /** Per-frame easing at 60 fps: higher follows the finger tighter. */
@@ -33,6 +33,8 @@ const CLICK_SLOP = 6;
 const ZOOM_MIN = 0.75;
 const ZOOM_MAX = 3;
 const ZOOM_STEP = 1.3;
+/** On wider screens the panorama opens this much closer than fitting the whole world. */
+const DEFAULT_ZOOM = 1.6;
 
 export function initProjects(root: HTMLElement) {
   const html = document.documentElement;
@@ -411,7 +413,7 @@ export function initProjects(root: HTMLElement) {
       lenis?.stop();
       base = fitZoom();
       const saved = readPan();
-      targetZoom = clamp(base * (saved?.zoom ?? 1), zoomRange());
+      targetZoom = clamp(base * (saved?.zoom ?? (innerWidth < 700 ? 1 : DEFAULT_ZOOM)), zoomRange());
       const center = saved ?? defaultCenter();
       jumpTo(offsetFor(center.x, center.y));
     } else {

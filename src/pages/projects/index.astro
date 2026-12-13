@@ -20,15 +20,14 @@ const cards = await Promise.all(
 ---
 
 <BaseLayout title="Projects — Qasim Anwar" description="Projects by Qasim Anwar.">
-  <div class="projects-page" data-view="grid" data-media="video">
+  <div class="projects-page" data-view="pano" data-media="video">
     <script is:inline>
       // Pick the starting view before first paint so nothing jumps.
       (function () {
         var root = document.currentScript.parentElement;
         var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
         var view =
-          sessionStorage.getItem('projects:view') ||
-          (matchMedia('(max-width: 700px)').matches ? 'grid' : 'pano');
+          sessionStorage.getItem('projects:view2') || 'pano';
         var media = sessionStorage.getItem('projects:media') || (reduce ? 'photo' : 'video');
         root.dataset.view = view;
         root.dataset.media = media;

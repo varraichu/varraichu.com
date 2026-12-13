@@ -12,14 +12,26 @@ import posters from '../../data/cs-lounge.json';
 
 const p = projects.find((x) => x.slug === 'cs-lounge')!;
 
-const SETS = ['Instructor Posters', 'Alumni Posters', 'Women in Stem', 'Demo Instructor Posters'];
-const LABEL: Record<string, string> = {
-  'Instructor Posters': 'Faculty',
-  'Alumni Posters': 'Alumni',
-  'Women in Stem': 'Women in STEM',
-  'Demo Instructor Posters': 'Early directions',
-};
-const nameOf = (id: string, set: string) =>
+type Poster = (typeof posters)[number];
+/** Which section a poster sits in. The Women in STEM drafts join the early directions; only the final one stays. */
+const sectionOf = (r: Poster) =>
+  r.set === 'On the walls'
+    ? 'On the walls'
+    : r.set === 'Instructor Posters'
+      ? 'Faculty'
+      : r.set === 'Alumni Posters'
+        ? 'Alumni'
+        : r.set === 'Women in Stem' && r.id.endsWith('womenfinal')
+          ? 'Women in STEM'
+          : 'Early directions';
+const SECTIONS = ['On the walls', 'Faculty', 'Alumni', 'Women in STEM', 'Early directions'];
+const nameOf = (r: Poster, i: number) =>
+  r.set === 'On the walls'
+    ? `In the lounge, ${i + 1}`
+    : r.id.endsWith('womenfinal')
+      ? 'Women in STEM'
+      : nameFromId(r.id, r.set!);
+const nameFromId = (id: string, set: string) =>
   id
     .replace(/^cs-lounge-/, '')
     .replace(set.toLowerCase().replace(/ /g, '-') + '-', '')
@@ -27,15 +39,17 @@ const nameOf = (id: string, set: string) =>
     .replace(/-/g, ' ')
     .replace(/\b\w/g, (c) => c.toUpperCase());
 
-const sets = SETS.map((set) => ({ set, label: LABEL[set], items: posters.filter((r) => r.set === set) }));
-const ordered = sets.flatMap((s) => s.items);
-const popups: LightboxItem[] = ordered.map((r) => ({
+const sets = SECTIONS.map((label) => ({ label, items: posters.filter((r) => sectionOf(r) === label) })).filter((s) => s.items.length);
+const ordered = sets.flatMap((s) => s.items.map((r, i) => ({ r, name: nameOf(r, i), label: s.label })));
+const popups: LightboxItem[] = ordered.map(({ r, name, label }) => ({
   src: r.src,
   w: r.w,
   h: r.h,
-  caption: nameOf(r.id, r.set!),
-  meta: LABEL[r.set!],
+  caption: name,
+  meta: label,
 }));
+const indexOf = (r: Poster) => ordered.findIndex((o) => o.r === r);
+const nameIn = (r: Poster) => ordered[indexOf(r)].name;
 ---
 
 <BaseLayout title="CS Lounge Redesign — Qasim Anwar" description={p.summary}>
@@ -49,15 +63,15 @@ const popups: LightboxItem[] = ordered.map((r) => ({
 
     {
       sets.map((s) => (
-        <section class="set" aria-labelledby={`set-${s.label}`}>
-          <h2 id={`set-${s.label}`}>
+        <section class="set" aria-labelledby={`set-${s.label.toLowerCase().replace(/ /g, "-")}`}>
+          <h2 id={`set-${s.label.toLowerCase().replace(/ /g, "-")}`}>
             {s.label} <span class="n">{s.items.length}</span>
           </h2>
-          <ul class:list={['grid', { wide: s.items[0].w > s.items[0].h }]}>
+          <ul class:list={['grid', { wide: s.items.every((r) => r.w > r.h) }]}>
             {s.items.map((r) => (
               <li>
-                <a href={r.src} data-popup={ordered.indexOf(r)} aria-haspopup="dialog">
-                  <img src={r.thumb} alt={`${nameOf(r.id, r.set!)}, ${s.label.toLowerCase()} poster`} width={r.w} height={r.h} loading="lazy" decoding="async" />
+                <a href={r.src} data-popup={indexOf(r)} aria-haspopup="dialog">
+                  <img src={r.thumb} alt={s.label === 'On the walls' ? 'The posters hanging in the LUMS CS Lounge' : `${nameIn(r)}, ${s.label} poster`} width={r.w} height={r.h} loading="lazy" decoding="async" />
                 </a>
               </li>
             ))}

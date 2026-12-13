@@ -345,6 +345,17 @@ export function initProjects(root: HTMLElement) {
     clampTarget();
   });
 
+  // A filter asks the panorama to glide to the cards it kept.
+  root.addEventListener('board:focus', (e) => {
+    if (view !== 'pano') return;
+    const { x, y } = (e as CustomEvent<Point>).detail;
+    const p = offsetFor(x, y);
+    ease = EASE_GLIDE;
+    target.x = p.x;
+    target.y = p.y;
+    clampTarget();
+  });
+
   // Tabbing to a project off-screen brings it into view.
   root.addEventListener('focusin', (e) => {
     if (view !== 'pano') return;
@@ -432,7 +443,8 @@ export function initProjects(root: HTMLElement) {
    * view. Narrow ones open on the first (newest) project instead.
    */
   function defaultCenter(): Point {
-    if (innerWidth >= 700) return { x: worldW / 2, y: worldH / 2 };
+    const sx = Number(root.dataset.startX), sy = Number(root.dataset.startY);
+    if (innerWidth >= 700) return sx && sy ? { x: sx, y: sy } : { x: worldW / 2, y: worldH / 2 };
     const first = cards[0];
     return { x: Number(first.dataset.cx), y: Number(first.dataset.cy) };
   }

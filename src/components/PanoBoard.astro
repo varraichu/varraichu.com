@@ -23,6 +23,8 @@ export interface BoardItem {
   /** Looping clip, shown in video mode. */
   video?: string;
   poster?: string;
+  /** Filter keys this card belongs to. */
+  tags?: string[];
   /** Middle of the card in the panorama, and its width, world px. */
   cx: number;
   cy: number;
@@ -40,11 +42,23 @@ interface Props {
   storageKey: string;
   /** Opening zoom on wide screens, as a multiple of the fitted zoom. */
   zoom?: number;
+  /** World point the panorama opens on (wide screens); defaults to the middle. */
+  start?: { x: number; y: number };
+  /** Filter buttons; 'all' shows everything. */
+  filters?: { key: string; label: string }[];
+  /** Section labels: placed in world px in the panorama, as headings in the grid. Shown before the first card tagged `tag`. */
+  labels?: { tag: string; text: string; x: number; y: number }[];
   /** Grid view columns on wide screens (tablets get one fewer, at least 2; phones 1 or 2). */
   cols?: number;
 }
 
-const { title, description, heading, current, items, world, storageKey, zoom, cols = 3 } = Astro.props;
+const { title, description, heading, current, items, world, storageKey, zoom, cols = 3, filters = [], labels = [], start } = Astro.props;
+const seen = new Set<string>();
+const labelBefore = (tags: string[] = []) => {
+  const l = labels.find((x) => tags.includes(x.tag) && !seen.has(x.tag));
+  if (l) seen.add(l.tag);
+  return l;
+};
 const cards = items.map((p) => {
   const mediaH = (p.panoWidth * p.h) / p.w;
   return { ...p, x: p.cx - p.panoWidth / 2, y: p.cy - mediaH / 2 };
@@ -53,7 +67,7 @@ const hasVideo = items.some((p) => p.video);
 ---
 
 <BaseLayout title={title} description={description}>
-  <div class="projects-page" data-view="pano" data-media="video" data-filter="all" data-key={storageKey} data-zoom={zoom} style={`--cols:${cols};--cols-md:${Math.max(2, cols - 2)};--cols-sm:${cols > 3 ? 2 : 1}`}>
+  <div class="projects-page" data-view="pano" data-media="video" data-filter="all" data-key={storageKey} data-zoom={zoom} data-start-x={start?.x} data-start-y={start?.y} style={`--cols:${cols};--cols-md:${Math.max(2, cols - 2)};--cols-sm:${cols > 3 ? 2 : 1}`}>
     <script is:inline>
       // Pick the starting view before first paint so nothing jumps.
       (function () {
@@ -72,6 +86,17 @@ const hasVideo = items.some((p) => p.video);
     <h1 class="visually-hidden">{heading}</h1>
     <SiteNav current={current} variant="fixed" class="bar">
       <slot name="bar" />
+      {
+        filters.length > 0 && (
+          <div class="filters" role="group" aria-label="Show">
+            {filters.map((f) => (
+              <button class="filter" type="button" data-filter-key={f.key} aria-pressed="false">
+                {f.label}
+              </button>
+            ))}
+          </div>
+        )
+      }
       <div class="toggles">
         <button class="toggle" type="button" data-toggle="media" aria-label="Show photos" title="Show photos" hidden={!hasVideo}>
           <svg class="icon-photo" viewBox="0 0 24 24" aria-hidden="true">
@@ -104,10 +129,19 @@ const hasVideo = items.some((p) => p.video);
     <ul class="field" data-world-w={world.width} data-world-h={world.height}
       style={`--world-w:${world.width}px;--world-h:${world.height}px`}>
       {
-        cards.map((p) => (
+        cards.map((p) => {
+          const l = labelBefore(p.tags);
+          return (
+          <>
+          {l && (
+            <li class="group-label" data-tags={l.tag} style={`--x:${l.x}px;--y:${l.y}px`} aria-hidden="true">
+              {l.text}
+            </li>
+          )}
           <li
             class="card"
             data-kind={p.kind}
+            data-tags={(p.tags ?? []).join(' ')}
             data-cx={p.cx}
             data-cy={p.cy}
             style={`--x:${p.x}px;--y:${p.y}px;--w:${p.panoWidth}px`}
@@ -137,7 +171,9 @@ const hasVideo = items.some((p) => p.video);
               </span>
             </a>
           </li>
-        ))
+          </>
+          );
+        })
       }
     </ul>
     <slot />
@@ -146,7 +182,35 @@ const hasVideo = items.some((p) => p.video);
 
 <script>
   import { initProjects } from '../lib/projects-page';
-  initProjects(document.querySelector<HTMLElement>('.projects-page')!);
+  const page = document.querySelector<HTMLElement>('.projects-page')!;
+  initProjects(page);
+
+  // Filters: hide cards (and section labels) without the picked tag, then
+  // glide the panorama to what's left.
+  const buttons = [...page.querySelectorAll<HTMLButtonElement>('[data-filter-key]')];
+  if (buttons.length) {
+    const items = [...page.querySelectorAll<HTMLElement>('.card, .group-label')];
+    const setFilter = (key: string, glide = true) => {
+      if (!buttons.some((b) => b.dataset.filterKey === key)) key = 'all';
+      page.dataset.filter = key;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filterKey === key)));
+      const kept: HTMLElement[] = [];
+      for (const el of items) {
+        const keep = key === 'all' || (el.dataset.tags ?? '').split(' ').includes(key);
+        el.classList.toggle('is-out', !keep);
+        if (keep && el.classList.contains('card')) kept.push(el);
+      }
+      sessionStorage.setItem(`${page.dataset.key}:filter`, key);
+      if (glide && kept.length && key !== 'all') {
+        const avg = (k: 'cx' | 'cy') => kept.reduce((a, c) => a + Number(c.dataset[k]), 0) / kept.length;
+        // Keep the opening height (if the board has one) so section labels stay in view.
+        const y = Number(page.dataset.startY) || avg('cy');
+        page.dispatchEvent(new CustomEvent('board:focus', { detail: { x: avg('cx'), y } }));
+      }
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => setFilter(b.dataset.filterKey!)));
+    setFilter(page.dataset.filter ?? 'all', false);
+  }
 </script>
 
 <style>
@@ -155,8 +219,58 @@ const hasVideo = items.some((p) => p.video);
   }
 
   /* ---------- top bar (SiteNav) toggles ---------- */
-  /* Anything slotted into the bar (filters) sits just before the toggles. */
-  :global(.filters) + .toggles {
+  /* Filters sit just before the toggles. */
+  /* ---------- top bar (SiteNav): filters, then toggles ---------- */
+  .filters {
+    display: flex;
+    gap: 1.1em;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-left: auto;
+  }
+  .filter {
+    padding: 0.2em 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--hover);
+    cursor: pointer;
+    transition: color 150ms ease-in-out;
+  }
+  .filter:hover {
+    color: var(--accent);
+  }
+  .filter[aria-pressed='true'] {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.3em;
+  }
+
+  .is-out {
+    display: none !important;
+  }
+  /* Phones: filters on one scrolling row beside the toggles. */
+  @media (max-width: 700px) {
+    .filters {
+      flex: 1 1 calc(100% - 7rem);
+      min-width: 0;
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      margin-left: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      white-space: nowrap;
+    }
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+    .filters + .toggles {
+      margin-left: 0.75rem;
+    }
+  }
+  .filters + .toggles {
     margin-left: 1.5rem;
   }
   .toggles {
@@ -258,6 +372,28 @@ const hasVideo = items.some((p) => p.video);
   .card a:focus-visible {
     outline-offset: 6px;
   }
+  /* ---------- section labels ---------- */
+  .group-label {
+    font-weight: 700;
+    pointer-events: none;
+  }
+  [data-view='pano'] .group-label {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  [data-view='grid'] .group-label {
+    grid-column: 1 / -1;
+    padding-top: 0.75rem;
+    border-top: 1.5px solid var(--ink);
+    margin-bottom: calc(-1 * clamp(1.5rem, 3vw, 2.5rem));
+  }
+  [data-view='grid'] .group-label:not(:first-child) {
+    margin-top: clamp(1rem, 3vw, 2.5rem);
+  }
+
   /* ---------- grid ---------- */
   [data-view='grid'] .stage {
     display: none;

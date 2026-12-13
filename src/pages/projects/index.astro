@@ -16,6 +16,7 @@ const items: BoardItem[] = await Promise.all(
       kind: p.kind,
       caption: p.title,
       meta: p.label,
+      tags: [p.kind],
       href: `/projects/${p.slug}`,
       thumb: sizes[1].src,
       srcset: sizes.map((s, i) => `${s.src} ${[480, 960, 1440][i]}w`).join(', '),
@@ -39,59 +40,5 @@ const items: BoardItem[] = await Promise.all(
   items={items}
   world={WORLD}
   storageKey="projects"
->
-  <div slot="bar" class="filters" role="group" aria-label="Show">
-    {
-      filters.map((f) => (
-        <button class="filter" type="button" data-filter-key={f.key} aria-pressed="false">
-          {f.label}
-        </button>
-      ))
-    }
-  </div>
-</PanoBoard>
-
-<script>
-  // All / Case studies: CSS hides the cards that don't match data-filter.
-  const page = document.querySelector<HTMLElement>('.projects-page')!;
-  const buttons = [...page.querySelectorAll<HTMLButtonElement>('[data-filter-key]')];
-  const setFilter = (key: string) => {
-    page.dataset.filter = key;
-    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filterKey === key)));
-    sessionStorage.setItem('projects:filter', key);
-  };
-  buttons.forEach((b) => b.addEventListener('click', () => setFilter(b.dataset.filterKey!)));
-  setFilter(page.dataset.filter ?? 'all');
-</script>
-
-<style>
-  /* ---------- top bar (SiteNav): filters, then toggles ---------- */
-  .filters {
-    display: flex;
-    gap: 1.1em;
-    margin-left: auto;
-  }
-  .filter {
-    padding: 0.2em 0;
-    border: 0;
-    background: none;
-    font: inherit;
-    color: var(--hover);
-    cursor: pointer;
-    transition: color 150ms ease-in-out;
-  }
-  .filter:hover {
-    color: var(--accent);
-  }
-  .filter[aria-pressed='true'] {
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 0.3em;
-  }
-  :global([data-filter='case-study'] .card:not([data-kind='case-study'])) {
-    display: none;
-  }
-
-</style>
+  filters={[...filters]}
+/>

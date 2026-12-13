@@ -438,5 +438,38 @@
   "src": "/projects/cs-lounge/cs-lounge-women-in-stem-womenfinal.webp",
   "thumb": "/projects/cs-lounge/cs-lounge-women-in-stem-womenfinal-sm.webp",
   "file": "womenfinal.png"
+ },
+ {
+  "id": "cs-lounge-on-the-walls-pxl-20240606-081717628raw-01cover",
+  "group": "CS Lounge",
+  "set": "On the walls",
+  "kind": "image",
+  "w": 678,
+  "h": 900,
+  "src": "/projects/cs-lounge/cs-lounge-on-the-walls-pxl-20240606-081717628raw-01cover.webp",
+  "thumb": "/projects/cs-lounge/cs-lounge-on-the-walls-pxl-20240606-081717628raw-01cover-sm.webp",
+  "file": "PXL_20240606_081717628.RAW-01.COVER.jpg"
+ },
+ {
+  "id": "cs-lounge-on-the-walls-pxl-20240711-095540616raw-01cover",
+  "group": "CS Lounge",
+  "set": "On the walls",
+  "kind": "image",
+  "w": 678,
+  "h": 900,
+  "src": "/projects/cs-lounge/cs-lounge-on-the-walls-pxl-20240711-095540616raw-01cover.webp",
+  "thumb": "/projects/cs-lounge/cs-lounge-on-the-walls-pxl-20240711-095540616raw-01cover-sm.webp",
+  "file": "PXL_20240711_095540616.RAW-01.COVER.jpg"
+ },
+ {
+  "id": "cs-lounge-on-the-walls-pxl-20240711-095614893raw-01cover",
+  "group": "CS Lounge",
+  "set": "On the walls",
+  "kind": "image",
+  "w": 678,
+  "h": 900,
+  "src": "/projects/cs-lounge/cs-lounge-on-the-walls-pxl-20240711-095614893raw-01cover.webp",
+  "thumb": "/projects/cs-lounge/cs-lounge-on-the-walls-pxl-20240711-095614893raw-01cover-sm.webp",
+  "file": "PXL_20240711_095614893.RAW-01.COVER.jpg"
  }
 ]

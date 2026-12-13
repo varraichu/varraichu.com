@@ -1,11 +1,14 @@
 ---
 import PanoBoard, { type BoardItem } from '../../components/PanoBoard.astro';
 import Lightbox, { type LightboxItem } from '../../components/Lightbox.astro';
-import { items as play, layout, WORLD } from '../../data/playground';
+import { items as play, layout, labels, WORLD, GROUPS, groupKey } from '../../data/playground';
+
+const filters = [{ key: 'all', label: 'All' }, ...GROUPS.map((g) => ({ key: g.key, label: g.name }))];
 
 const items: BoardItem[] = play.map((p, i) => ({
   key: p.id,
   kind: p.kind,
+  tags: [groupKey(p.group)],
   caption: p.title,
   href: p.video ?? p.src,
   popup: i,
@@ -38,6 +41,9 @@ const popups: LightboxItem[] = play.map((p) => ({
   storageKey="playground"
   zoom={1}
   cols={5}
+  filters={filters}
+  labels={labels}
+  start={{ x: 700, y: 480 }}
 >
   <Lightbox items={popups} label="Playground viewer" />
 </PanoBoard>

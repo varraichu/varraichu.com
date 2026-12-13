@@ -1,7 +1,7 @@
 /**
- * Projects ring: cards orbit the standing photo on an ellipse tilted so it
- * rises to the right. The near half of the ring (lower on screen) sits above
- * the photo, the far half below it, so cards pass in front of and behind him.
+ * Projects ring: cards orbit the centre of the stage on an ellipse tilted so
+ * it rises to the right. Cards on the near half (lower on screen) stack above
+ * the far half, and grow as they come closer.
  *
  * - Drifts slowly on its own; scrolling nudges it.
  * - Drag anywhere on the stage to spin it; let go and it coasts, then settles
@@ -20,12 +20,11 @@ const CLICK_SLOP = 6; // px of movement before a press becomes a drag
 
 export function initRing(root: HTMLElement) {
   const stage = root.querySelector<HTMLElement>('.stage')!;
-  const me = root.querySelector<HTMLImageElement>('.me')!;
   const orbs = [...root.querySelectorAll<HTMLElement>('.orb')];
   const n = orbs.length;
   const drift = prefersReducedMotion ? 0 : BASE_SPEED;
 
-  // Standing still, park cards on the diagonals so none hides fully behind him.
+  // Standing still, park cards on the diagonals.
   let angle = prefersReducedMotion ? Math.PI / 4 : 0.55;
   let speed = drift;
   let held = 0; // cards hovered or focused
@@ -43,10 +42,9 @@ export function initRing(root: HTMLElement) {
 
   function measure() {
     const s = stage.getBoundingClientRect();
-    const m = me.getBoundingClientRect();
-    cx = m.left - s.left + m.width * 0.5;
-    cy = m.top - s.top + m.height * 0.36; // about chest height
-    rx = s.width < 700 ? s.width * 0.46 : Math.min(s.width * 0.4, m.height * 0.52);
+    cx = s.width * 0.5;
+    cy = s.height * 0.47;
+    rx = s.width < 700 ? s.width * 0.46 : Math.min(s.width * 0.4, s.height * 0.42);
     ry = rx * 0.34;
     orbs.forEach((o, i) => {
       sizes[i].w = o.offsetWidth;
@@ -178,8 +176,7 @@ export function initRing(root: HTMLElement) {
     place();
     root.dataset.ready = '';
   };
-  if (me.complete && me.naturalWidth) start();
-  else me.addEventListener('load', start, { once: true });
+  start();
 
   new ResizeObserver(() => {
     measure();

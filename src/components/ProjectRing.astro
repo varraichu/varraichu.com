@@ -1,12 +1,11 @@
 ---
 /**
- * Projects section: Qasim standing, project thumbnails orbiting him on a
- * tilted ring. Near-half cards pass in front of him, far-half behind. Drag to
+ * Projects section: project thumbnails orbiting on a tilted ring. Near-half
+ * cards pass in front of the far half. Drag to
  * spin (with momentum), scroll nudges it, hover a card to stop and play it.
  * Motion lives in src/lib/project-ring.ts.
  */
-import { Image, getImage } from 'astro:assets';
-import me from '../assets/me/standing.png';
+import { getImage } from 'astro:assets';
 import { projects } from '../data/projects';
 
 const cards = await Promise.all(
@@ -39,15 +38,6 @@ const cards = await Promise.all(
         ))
       }
     </ul>
-    <Image
-      class="me"
-      src={me}
-      alt="Qasim Anwar standing with his hands in his pockets, in a black polo, navy trousers and glasses."
-      widths={[300, 450, 600]}
-      sizes="24svh"
-      quality={90}
-      draggable="false"
-    />
   </div>
 
   <a class="all" href="/projects">View all projects →</a>
@@ -100,22 +90,11 @@ const cards = await Promise.all(
   .work[data-dragging] .orb a {
     cursor: grabbing;
   }
-  /* No stacking context here, so each card can sit above or below the photo. */
+  /* No stacking context here, so near cards can sit above far ones. */
   .ring {
     margin: 0;
     padding: 0;
     list-style: none;
-  }
-  .me {
-    position: absolute;
-    z-index: 2;
-    left: 50%;
-    bottom: 2%;
-    height: 80%;
-    width: auto;
-    transform: translateX(-50%);
-    user-select: none;
-    pointer-events: none;
   }
 
   .orb {
@@ -177,9 +156,4 @@ const cards = await Promise.all(
     outline-offset: 4px;
   }
 
-  @media (max-width: 700px) {
-    .me {
-      height: 74%;
-    }
-  }
 </style>

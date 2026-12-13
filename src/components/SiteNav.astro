@@ -15,6 +15,7 @@ interface Props {
 }
 
 const { current, variant = 'static', label = 'Main', class: extra, style } = Astro.props;
+const hasExtra = Astro.slots.has('default');
 
 const links = [
   { href: '/projects', label: 'Projects', key: 'projects' },
@@ -27,7 +28,14 @@ const links = [
 
 <nav class:list={['site-nav', variant, extra]} aria-label={label} style={style}>
   <a class="name" href="/" aria-current={current === 'home' ? 'page' : undefined}>Qasim Anwar</a>
-  <ul>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="site-links" aria-label="Menu">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path class="l1" d="M4 9h16" />
+      <path class="l2" d="M4 15h16" />
+    </svg>
+  </button>
+  {hasExtra && <span class="break" aria-hidden="true"></span>}
+  <ul id="site-links">
     {
       links.map((l) => (
         <li>
@@ -44,6 +52,27 @@ const links = [
   </ul>
   <slot />
 </nav>
+
+<script>
+  // Phones: the links fold into a menu.
+  document.querySelectorAll<HTMLElement>('.site-nav').forEach((nav) => {
+    const btn = nav.querySelector<HTMLButtonElement>('.burger');
+    if (!btn) return;
+    const set = (open: boolean) => {
+      nav.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+    };
+    btn.addEventListener('click', () => set(!nav.classList.contains('is-open')));
+    nav.querySelectorAll('ul a').forEach((a) => a.addEventListener('click', () => set(false)));
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+        set(false);
+        btn.focus();
+      }
+    });
+  });
+</script>
 
 <style>
   .site-nav {
@@ -85,5 +114,71 @@ const links = [
     background: var(--nav-bg, var(--bg));
     color: var(--nav-ink, var(--ink));
     pointer-events: auto;
+  }
+  .burger,
+  .break {
+    display: none;
+  }
+  @media (max-width: 700px) {
+    .site-nav {
+      gap: 0.35rem 1.1em;
+    }
+    .name {
+      order: 0;
+    }
+    .burger {
+      order: 1;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      margin: -8px -8px -8px auto;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+    }
+    .burger svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+    }
+    .burger path {
+      transition: transform 200ms ease;
+      transform-origin: 12px 12px;
+    }
+    .is-open .l1 {
+      transform: translateY(3px) rotate(45deg);
+    }
+    .is-open .l2 {
+      transform: translateY(-3px) rotate(-45deg);
+    }
+    /* Board pages: their controls get the second row. */
+    .break {
+      order: 2;
+      display: block;
+      flex-basis: 100%;
+      height: 0;
+    }
+    .site-nav > :global(*:not(.name, .burger, .break, ul)) {
+      order: 3;
+    }
+    ul {
+      order: 4;
+      display: none;
+      flex-basis: 100%;
+      flex-direction: column;
+      gap: 0.15em;
+      padding: 0.5rem 0 0.25rem;
+      font-size: 1.6em;
+      line-height: 1.2;
+    }
+    .is-open ul {
+      display: flex;
+    }
   }
 </style>

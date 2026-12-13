@@ -120,44 +120,29 @@ const hasVideo = items.some((p) => p.video);
         )
       }
       <div class="toggles">
-        {
-          hasVideo && (
-            <div class="seg" role="group" aria-label="Thumbnails">
-              <button class="seg-btn" type="button" data-set="media" data-value="photo" aria-pressed="false" aria-label="Photos" title="Photos">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
+        <button class="toggle" type="button" data-toggle="media" aria-label="Show photos" title="Show photos" hidden={!hasVideo}>
+          <svg class="icon-photo" viewBox="0 0 24 24" aria-hidden="true">
             <rect x="3.5" y="5.5" width="17" height="13" rx="1" />
             <path d="M3.5 16l5-5 4 4 2.5-2.5 5.5 5" />
             <circle cx="15.5" cy="9.5" r="1.25" />
           </svg>
-              </button>
-              <button class="seg-btn" type="button" data-set="media" data-value="video" aria-pressed="false" aria-label="Videos" title="Videos">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
+          <svg class="icon-video" viewBox="0 0 24 24" aria-hidden="true">
             <rect x="3.5" y="5.5" width="17" height="13" rx="1" />
             <path d="M10.5 9.25v5.5l4.5-2.75z" />
           </svg>
-              </button>
-            </div>
-          )
-        }
-        <div class="seg" role="group" aria-label="Layout">
-          <button class="seg-btn" type="button" data-set="view" data-value="pano" aria-pressed="false" aria-label="Panorama" title="Panorama">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3.5 5.5Q12 9.5 20.5 5.5V18.5Q12 14.5 3.5 18.5Z" />
-            <path d="M9 7.6V16.4M15 7.6V16.4" />
-          </svg>
-          </button>
-          <button class="seg-btn" type="button" data-set="view" data-value="grid" aria-pressed="false" aria-label="Grid" title="Grid">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
+        </button>
+        <button class="toggle" type="button" data-toggle="view" aria-label="Show grid" title="Show grid">
+          <svg class="icon-grid" viewBox="0 0 24 24" aria-hidden="true">
             <rect x="4" y="4" width="6.5" height="6.5" />
             <rect x="13.5" y="4" width="6.5" height="6.5" />
             <rect x="4" y="13.5" width="6.5" height="6.5" />
             <rect x="13.5" y="13.5" width="6.5" height="6.5" />
           </svg>
-          </button>
-        </div>
-        <!-- The switches the board script listens to; the pairs above drive them. -->
-        <button class="toggle-src" type="button" data-toggle="media" tabindex="-1" aria-hidden="true"></button>
-        <button class="toggle-src" type="button" data-toggle="view" tabindex="-1" aria-hidden="true"></button>
+          <svg class="icon-pano" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3.5 5.5Q12 9.5 20.5 5.5V18.5Q12 14.5 3.5 18.5Z" />
+            <path d="M9 7.6V16.4M15 7.6V16.4" />
+          </svg>
+        </button>
       </div>
     </SiteNav>
 
@@ -223,18 +208,6 @@ const hasVideo = items.some((p) => p.video);
     setBar();
   }
 
-  // Two-way switches: show which is on, and flip the board when the other is picked.
-  const segs = [...page.querySelectorAll<HTMLButtonElement>('[data-set]')];
-  const syncSegs = () =>
-    segs.forEach((b) => b.setAttribute('aria-pressed', String(page.dataset[b.dataset.set!] === b.dataset.value)));
-  segs.forEach((b) =>
-    b.addEventListener('click', () => {
-      if (page.dataset[b.dataset.set!] !== b.dataset.value)
-        page.querySelector<HTMLButtonElement>(`[data-toggle="${b.dataset.set}"]`)!.click();
-    }),
-  );
-  new MutationObserver(syncSegs).observe(page, { attributes: true, attributeFilter: ['data-view', 'data-media'] });
-  syncSegs();
 
   // Filters: the picked cards gather in the middle of the board, taking the
   // layout's own slots nearest the centre (so the spacing stays the same);
@@ -473,68 +446,65 @@ const hasVideo = items.some((p) => p.video);
     margin-left: auto;
     background: var(--bg);
     display: flex;
-    gap: 0.5rem;
+    gap: 0.25rem;
   }
-  .toggle-src {
-    display: none;
-  }
-  /* Two-way switches: both choices shown, the current one filled. */
-  .seg {
-    display: flex;
-    padding: 2px;
-    border: 1.5px solid var(--ink);
-    border-radius: 999px;
-  }
-  .seg-btn {
-    width: 34px;
-    height: 30px;
+  .toggle {
+    width: 40px;
+    height: 40px;
     display: grid;
     place-items: center;
     padding: 0;
     border: 0;
     border-radius: 999px;
     background: transparent;
-    color: var(--ink);
+    color: inherit;
     cursor: pointer;
-    transition:
-      background 150ms ease-in-out,
-      color 150ms ease-in-out;
   }
-  .seg-btn:hover {
-    background: rgba(14, 13, 11, 0.08);
+  .toggle:hover {
+    background: rgba(14, 13, 11, 0.07);
   }
-  .seg-btn[aria-pressed='true'] {
-    background: var(--ink);
-    color: var(--bg);
-  }
-  .seg-btn svg {
-    width: 20px;
-    height: 20px;
+  .toggle svg {
+    width: 22px;
+    height: 22px;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.5;
     stroke-linejoin: round;
   }
-  .seg-btn:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+  /* Each toggle shows the icon of what it switches to. */
+  .icon-video,
+  .icon-pano {
+    display: none;
+  }
+  [data-media='photo'] .icon-photo,
+  [data-view='grid'] .icon-grid {
+    display: none;
+  }
+  [data-media='photo'] .icon-video,
+  [data-view='grid'] .icon-pano {
+    display: block;
   }
 
   /* Phones: filters and sorting as dropdowns. */
+  /* Plain text like the filters: the current choice, underlined, with a chevron. */
   .pick {
     display: none;
     appearance: none;
     max-width: 11rem;
     min-width: 0;
-    padding: 0.42em 1.9em 0.42em 0.85em;
-    border: 1.5px solid var(--ink);
-    border-radius: 999px;
+    padding: 0.15em 1.1em 0.15em 0;
+    border: 0;
+    border-radius: 0;
     background: transparent
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%230e0d0b' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-      no-repeat right 0.65em center / 0.75em;
+      no-repeat right center / 0.7em;
     color: var(--ink);
     font: inherit;
     line-height: 1.2;
+    /* Browsers don't underline select text, so a bottom rule stands in. */
+    border-bottom: 1.5px solid var(--accent);
+    /* As wide as the current choice, where supported. */
+    field-sizing: content;
     text-overflow: ellipsis;
     white-space: nowrap;
     overflow: hidden;
@@ -662,7 +632,7 @@ const hasVideo = items.some((p) => p.video);
       min-width: 0;
       flex-wrap: nowrap;
       justify-content: flex-start;
-      gap: 0.5rem;
+      gap: 1.25rem;
       margin-left: 0;
     }
     .group {
@@ -670,24 +640,14 @@ const hasVideo = items.some((p) => p.video);
     }
     .pick {
       display: block;
-      max-width: 9rem;
-      padding: 0.38em 1.7em 0.38em 0.75em;
-      background-position: right 0.55em center;
     }
     .filters + .toggles {
       margin-left: auto;
     }
     .toggles {
       flex: none;
-      gap: 0.3rem;
-    }
-    .seg-btn {
-      width: 28px;
-      height: 27px;
-    }
-    .seg-btn svg {
-      width: 18px;
-      height: 18px;
+      gap: 0.25rem;
+      margin-right: -8px;
     }
   }
   @media (max-width: 700px) {

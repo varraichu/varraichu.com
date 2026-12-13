@@ -10,7 +10,7 @@ import raw from './playground.json';
 export interface PlayItem {
   id: string;
   group: string;
-  kind: 'image' | 'video';
+  kind: 'image' | 'video' | 'pdf';
   w: number;
   h: number;
   src: string;
@@ -19,7 +19,9 @@ export interface PlayItem {
   loop?: string;
   audio?: boolean;
   file: string;
-  page?: number;
+  /** For a PDF: the file, opened in the popup, and its page count. */
+  pdf?: string;
+  pages?: number;
   title: string;
 }
 
@@ -72,7 +74,7 @@ const fallback = (file: string) =>
     .trim();
 
 function titleFor(r: (typeof raw)[number]): string {
-  if (r.file === 'notebook.pdf') return `Notebook, page ${r.page}`;
+  if (r.file === 'notebook.pdf') return 'Notebook';
   if (r.group === 'People doing people stuff') return `People doing people stuff ${Number(r.file.replace(/\D/g, ''))}`;
   if (r.file === '1.png') return 'Untitled';
   return TITLES[r.file] ?? fallback(r.file);

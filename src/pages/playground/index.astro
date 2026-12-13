@@ -10,7 +10,7 @@ const items: BoardItem[] = play.map((p, i) => ({
   kind: p.kind,
   tags: [groupKey(p.group)],
   caption: p.title,
-  href: p.video ?? p.src,
+  href: p.pdf ?? p.video ?? p.src,
   popup: i,
   thumb: p.thumb,
   w: p.w,
@@ -28,6 +28,7 @@ const popups: LightboxItem[] = play.map((p) => ({
   meta: p.group === 'Odds and ends' || p.title.startsWith(p.group) ? undefined : p.group,
   video: p.video,
   audio: p.audio,
+  pdf: p.pdf,
 }));
 ---
 

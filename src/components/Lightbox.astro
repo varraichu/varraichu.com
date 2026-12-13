@@ -11,6 +11,8 @@ export interface LightboxItem {
   caption: string;
   meta?: string;
   video?: string;
+  /** A PDF to show in the popup (src is its first page, for the size). */
+  pdf?: string;
   audio?: boolean;
 }
 
@@ -56,7 +58,14 @@ const { items, label = 'Image viewer' } = Astro.props;
       const it = items[index];
       slot.replaceChildren();
       slot.style.setProperty('--ar', `${it.w / it.h}`);
-      if (it.video) {
+      if (it.pdf) {
+        const f = document.createElement('iframe');
+        Object.assign(f, { src: `${it.pdf}#view=FitH&toolbar=1`, title: it.caption });
+        slot.append(f);
+        const a = document.createElement('a');
+        Object.assign(a, { href: it.pdf, target: '_blank', rel: 'noopener', textContent: 'Open PDF ↗', className: 'pdf-link' });
+        meta.replaceChildren(a);
+      } else if (it.video) {
         const v = document.createElement('video');
         Object.assign(v, { src: it.video, poster: it.src, controls: true, autoplay: true, playsInline: true, loop: true, muted: !it.audio });
         slot.append(v);
@@ -66,12 +75,12 @@ const { items, label = 'Image viewer' } = Astro.props;
         slot.append(img);
       }
       cap.textContent = it.caption;
-      meta.textContent = it.meta ?? '';
+      if (!it.pdf) meta.textContent = it.meta ?? '';
       count.textContent = `${index + 1} / ${items.length}`;
       // Warm the neighbours so stepping is instant.
       for (const n of [index + 1, index - 1]) {
         const nb = items[(n + items.length) % items.length];
-        if (!nb.video) new Image().src = nb.src;
+        if (!nb.video && !nb.pdf) new Image().src = nb.src;
       }
     };
 
@@ -162,6 +171,18 @@ const { items, label = 'Image viewer' } = Astro.props;
     aspect-ratio: var(--ar, 1);
   }
   .slot :global(img),
+  .slot :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #fff;
+  }
+  .meta :global(.pdf-link) {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
   .slot :global(video) {
     display: block;
     width: 100%;
@@ -213,7 +234,7 @@ const { items, label = 'Image viewer' } = Astro.props;
     right: 1rem;
   }
   @media (max-width: 700px) {
-    .meta {
+    .meta:not(:has(.pdf-link)) {
       display: none;
     }
     .frame {

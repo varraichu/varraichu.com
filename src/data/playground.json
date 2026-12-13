@@ -310,26 +310,16 @@
   "file": "PNA-01.png"
  },
  {
-  "id": "odds-and-ends-notebook-1",
+  "id": "odds-and-ends-notebook",
   "group": "Odds and ends",
-  "kind": "image",
+  "kind": "pdf",
   "w": 636,
   "h": 900,
   "src": "/playground/odds-and-ends-notebook-1.webp",
   "thumb": "/playground/odds-and-ends-notebook-1-sm.webp",
   "file": "notebook.pdf",
-  "page": 1
- },
- {
-  "id": "odds-and-ends-notebook-2",
-  "group": "Odds and ends",
-  "kind": "image",
-  "w": 636,
-  "h": 900,
-  "src": "/playground/odds-and-ends-notebook-2.webp",
-  "thumb": "/playground/odds-and-ends-notebook-2-sm.webp",
-  "file": "notebook.pdf",
-  "page": 2
+  "pdf": "/playground/notebook.pdf",
+  "pages": 2
  },
  {
   "id": "odds-and-ends-social-responsibility-program-breast-cancer-sticker",

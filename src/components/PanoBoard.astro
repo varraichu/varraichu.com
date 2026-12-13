@@ -46,19 +46,11 @@ interface Props {
   start?: { x: number; y: number };
   /** Filter buttons; 'all' shows everything. */
   filters?: { key: string; label: string }[];
-  /** Section labels: placed in world px in the panorama, as headings in the grid. Shown before the first card tagged `tag`. */
-  labels?: { tag: string; text: string; x: number; y: number }[];
   /** Grid view columns on wide screens (tablets get one fewer, at least 2; phones 1 or 2). */
   cols?: number;
 }
 
-const { title, description, heading, current, items, world, storageKey, zoom, cols = 3, filters = [], labels = [], start } = Astro.props;
-const seen = new Set<string>();
-const labelBefore = (tags: string[] = []) => {
-  const l = labels.find((x) => tags.includes(x.tag) && !seen.has(x.tag));
-  if (l) seen.add(l.tag);
-  return l;
-};
+const { title, description, heading, current, items, world, storageKey, zoom, cols = 3, filters = [], start } = Astro.props;
 const cards = items.map((p) => {
   const mediaH = (p.panoWidth * p.h) / p.w;
   return { ...p, x: p.cx - p.panoWidth / 2, y: p.cy - mediaH / 2 };
@@ -129,15 +121,7 @@ const hasVideo = items.some((p) => p.video);
     <ul class="field" data-world-w={world.width} data-world-h={world.height}
       style={`--world-w:${world.width}px;--world-h:${world.height}px`}>
       {
-        cards.map((p) => {
-          const l = labelBefore(p.tags);
-          return (
-          <>
-          {l && (
-            <li class="group-label" data-tags={l.tag} style={`--x:${l.x}px;--y:${l.y}px`} aria-hidden="true">
-              {l.text}
-            </li>
-          )}
+        cards.map((p) => (
           <li
             class="card"
             data-kind={p.kind}
@@ -171,9 +155,7 @@ const hasVideo = items.some((p) => p.video);
               </span>
             </a>
           </li>
-          </>
-          );
-        })
+        ))
       }
     </ul>
     <slot />
@@ -185,27 +167,71 @@ const hasVideo = items.some((p) => p.video);
   const page = document.querySelector<HTMLElement>('.projects-page')!;
   initProjects(page);
 
-  // Filters: hide cards (and section labels) without the picked tag, then
-  // glide the panorama to what's left.
+  // Filters: the picked cards gather in the middle of the board, taking the
+  // layout's own slots nearest the centre (so the spacing stays the same);
+  // the rest fade out. "All" sends everyone home.
   const buttons = [...page.querySelectorAll<HTMLButtonElement>('[data-filter-key]')];
   if (buttons.length) {
-    const items = [...page.querySelectorAll<HTMLElement>('.card, .group-label')];
-    const setFilter = (key: string, glide = true) => {
+    const field = page.querySelector<HTMLElement>('.field')!;
+    const mid = { x: Number(field.dataset.worldW) / 2, y: Number(field.dataset.worldH) / 2 };
+    const cards = [...page.querySelectorAll<HTMLElement>('.card')];
+    const home = new Map(
+      cards.map((c) => [
+        c,
+        {
+          cx: Number(c.dataset.cx),
+          cy: Number(c.dataset.cy),
+          x: parseFloat(c.style.getPropertyValue('--x')),
+          y: parseFloat(c.style.getPropertyValue('--y')),
+        },
+      ]),
+    );
+    const dist = (a: { cx: number; cy: number }, b: { cx: number; cy: number }) => Math.hypot(a.cx - b.cx, a.cy - b.cy);
+    // Every card's home, nearest the middle first.
+    const slots = [...home.values()]
+      .map(({ cx, cy }) => ({ cx, cy }))
+      .sort((a, b) => dist(a, { cx: mid.x, cy: mid.y }) - dist(b, { cx: mid.x, cy: mid.y }));
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let settle = 0;
+
+    const place = (c: HTMLElement, to: { cx: number; cy: number }) => {
+      const h = home.get(c)!;
+      c.style.setProperty('--x', `${h.x + to.cx - h.cx}px`);
+      c.style.setProperty('--y', `${h.y + to.cy - h.cy}px`);
+      c.dataset.cx = String(to.cx);
+      c.dataset.cy = String(to.cy);
+    };
+
+    const setFilter = (key: string, animate = true) => {
       if (!buttons.some((b) => b.dataset.filterKey === key)) key = 'all';
       page.dataset.filter = key;
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filterKey === key)));
-      const kept: HTMLElement[] = [];
-      for (const el of items) {
-        const keep = key === 'all' || (el.dataset.tags ?? '').split(' ').includes(key);
-        el.classList.toggle('is-out', !keep);
-        if (keep && el.classList.contains('card')) kept.push(el);
-      }
       sessionStorage.setItem(`${page.dataset.key}:filter`, key);
-      if (glide && kept.length && key !== 'all') {
+
+      const kept = cards.filter((c) => key === 'all' || (c.dataset.tags ?? '').split(' ').includes(key));
+      if (animate && !reduce) {
+        page.classList.add('is-sorting');
+        clearTimeout(settle);
+        settle = window.setTimeout(() => page.classList.remove('is-sorting'), 900);
+      }
+      for (const c of cards) c.classList.toggle('is-out', !kept.includes(c));
+
+      if (key === 'all') {
+        for (const c of cards) place(c, home.get(c)!);
+      } else {
+        // Fill the central slots, each with the nearest card still waiting.
+        const waiting = new Set(kept);
+        for (const slot of slots.slice(0, kept.length)) {
+          let best: HTMLElement | null = null;
+          for (const c of waiting) if (!best || dist(home.get(c)!, slot) < dist(home.get(best)!, slot)) best = c;
+          waiting.delete(best!);
+          place(best!, slot);
+        }
+      }
+
+      if (animate && kept.length) {
         const avg = (k: 'cx' | 'cy') => kept.reduce((a, c) => a + Number(c.dataset[k]), 0) / kept.length;
-        // Keep the opening height (if the board has one) so section labels stay in view.
-        const y = Number(page.dataset.startY) || avg('cy');
-        page.dispatchEvent(new CustomEvent('board:focus', { detail: { x: avg('cx'), y } }));
+        page.dispatchEvent(new CustomEvent('board:focus', { detail: { x: avg('cx'), y: avg('cy') } }));
       }
     };
     buttons.forEach((b) => b.addEventListener('click', () => setFilter(b.dataset.filterKey!)));
@@ -248,8 +274,37 @@ const hasVideo = items.some((p) => p.video);
     text-underline-offset: 0.3em;
   }
 
-  .is-out {
+  /* Filtered out: gone from the grid; faded out in the panorama. */
+  [data-view='grid'] .is-out {
     display: none !important;
+  }
+  [data-view='pano'] .card {
+    transition:
+      opacity 350ms ease,
+      visibility 0s linear 0s;
+  }
+  [data-view='pano'] .is-out {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 350ms ease,
+      visibility 0s linear 350ms;
+  }
+  /* While a filter is applied, cards glide to their new places. */
+  [data-view='pano'].is-sorting .card {
+    transition:
+      left 850ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      top 850ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 350ms ease,
+      visibility 0s linear 0s;
+  }
+  [data-view='pano'].is-sorting .is-out {
+    transition:
+      left 850ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      top 850ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 350ms ease,
+      visibility 0s linear 350ms;
   }
   /* Phones: filters on one scrolling row beside the toggles. */
   @media (max-width: 700px) {
@@ -372,28 +427,6 @@ const hasVideo = items.some((p) => p.video);
   .card a:focus-visible {
     outline-offset: 6px;
   }
-  /* ---------- section labels ---------- */
-  .group-label {
-    font-weight: 700;
-    pointer-events: none;
-  }
-  [data-view='pano'] .group-label {
-    position: absolute;
-    left: var(--x);
-    top: var(--y);
-    font-size: 15px;
-    white-space: nowrap;
-  }
-  [data-view='grid'] .group-label {
-    grid-column: 1 / -1;
-    padding-top: 0.75rem;
-    border-top: 1.5px solid var(--ink);
-    margin-bottom: calc(-1 * clamp(1.5rem, 3vw, 2.5rem));
-  }
-  [data-view='grid'] .group-label:not(:first-child) {
-    margin-top: clamp(1rem, 3vw, 2.5rem);
-  }
-
   /* ---------- grid ---------- */
   [data-view='grid'] .stage {
     display: none;

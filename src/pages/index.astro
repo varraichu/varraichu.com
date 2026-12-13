@@ -4,18 +4,51 @@ import TearOffFlyer from '../components/TearOffFlyer.astro';
 ---
 
 <BaseLayout>
-  <main class="placeholder">
-    <p>The rest of the homepage goes here. Scroll down ↓</p>
+
+  <main>
+    <!-- the forehead -->
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">Qasim Anwar</h1>
+      <p>Software engineer mixing creativity with technology. LUMS CS '25.</p>
+    </section>
+
+    <section id="work" class="placeholder"><p>Work goes here.</p></section>
+    <section id="about" class="placeholder"><p>About goes here.</p></section>
   </main>
+
   <TearOffFlyer />
 </BaseLayout>
 
 <style>
+  .hero {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 clamp(1.25rem, 4vw, 3rem) 12vh;
+    color: #0e0d0b;
+  }
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(3.5rem, 11vw, 11rem);
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 0.85;
+  }
+  .hero p {
+    margin: 1.5rem 0 0;
+    max-width: 32ch;
+    font-size: clamp(1rem, 1.4vw, 1.25rem);
+    line-height: 1.35;
+  }
+
   .placeholder {
-    min-height: 80svh;
+    min-height: 70svh;
     display: grid;
     place-items: center;
     font-size: 14px;
-    color: #171512;
+    color: #0e0d0b;
+    border-top: 1px solid #eee;
+    scroll-margin-top: 80px;
   }
 </style>

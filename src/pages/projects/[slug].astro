@@ -1,0 +1,97 @@
+---
+/**
+ * Placeholder project page until the full case studies are built.
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { projects, type Project } from '../../data/projects';
+
+export function getStaticPaths() {
+  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+const { project } = Astro.props as { project: Project };
+---
+
+<BaseLayout title={`${project.title} — Qasim Anwar`} description={project.summary}>
+  <main class="project">
+    <a class="back" href="/projects">← Projects</a>
+    <h1>{project.name}</h1>
+    <p class="summary">{project.summary}</p>
+    <dl>
+      <dt>Role</dt>
+      <dd>{project.role}</dd>
+      <dt>When</dt>
+      <dd>{project.timeline}</dd>
+      {
+        project.live && (
+          <>
+            <dt>Live</dt>
+            <dd>
+              <a href={project.live} target="_blank" rel="noopener">
+                {project.live.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
+              </a>
+            </dd>
+          </>
+        )
+      }
+    </dl>
+    <Image src={project.thumb} alt="" widths={[720, 1440]} sizes="(max-width: 800px) 100vw, 720px" />
+    <p class="soon">Full case study coming soon.</p>
+  </main>
+</BaseLayout>
+
+<style>
+  .project {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 6rem clamp(1.25rem, 4vw, 3rem);
+    color: #0e0d0b;
+  }
+  .back {
+    color: inherit;
+    font-size: 14px;
+    text-decoration: none;
+  }
+  .back:hover {
+    text-decoration: underline;
+  }
+  h1 {
+    margin: 2.5rem 0 1rem;
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .summary {
+    margin: 0 0 2rem;
+    font-size: 1.125rem;
+    line-height: 1.4;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.4rem 1.5rem;
+    margin: 0 0 2.5rem;
+    font-size: 14px;
+  }
+  dt {
+    opacity: 0.55;
+  }
+  dd {
+    margin: 0;
+  }
+  dd a {
+    color: inherit;
+  }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .soon {
+    margin-top: 1.5rem;
+    font-size: 14px;
+    opacity: 0.55;
+  }
+</style>

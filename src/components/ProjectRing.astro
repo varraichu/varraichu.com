@@ -9,7 +9,7 @@ import { getImage } from 'astro:assets';
 import { projects } from '../data/projects';
 
 const cards = await Promise.all(
-  projects.filter((p) => p.kind === 'case-study').map(async (p) => ({
+  projects.map(async (p) => ({
     ...p,
     poster: (await getImage({ src: p.thumb, width: 640, format: 'webp' })).src,
     // Relative size, from the panorama widths (220 ≈ 1).

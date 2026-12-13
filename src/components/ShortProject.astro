@@ -1,0 +1,184 @@
+---
+/**
+ * A project without a case study: the title, a short summary, the facts,
+ * links, then the hero clip and the demo video.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteNav from './SiteNav.astro';
+import SiteFooter from './SiteFooter.astro';
+import { projects } from '../data/projects';
+
+interface Props {
+  slug: string;
+  /** Width / height of the hero clip. */
+  heroAspect?: string;
+}
+const { slug, heroAspect = '16 / 9' } = Astro.props;
+const p = projects.find((x) => x.slug === slug)!;
+const dir = `/projects/${p.slug}`;
+const tag = [p.label, p.timeline].filter(Boolean).join(' · ');
+---
+
+<BaseLayout title={`${p.title} — Qasim Anwar`} description={p.summary}>
+  <SiteNav current="projects" variant="fixed" />
+  <main class="brief">
+    <header class="head">
+      <p class="tag">{tag}</p>
+      <h1>{p.title}</h1>
+      <p class="dek">{p.summary}</p>
+      <dl class="facts">
+        <div>
+          <dt>Role</dt>
+          <dd>{p.role}</dd>
+        </div>
+        <div>
+          <dt>Work</dt>
+          <dd>{p.discipline}</dd>
+        </div>
+        <div>
+          <dt>When</dt>
+          <dd>{p.timeline}</dd>
+        </div>
+      </dl>
+      {
+        p.live && (
+          <ul class="actions">
+            <li>
+              <a class="action primary" href={p.live} target="_blank" rel="noopener">
+                Visit the site <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+          </ul>
+        )
+      }
+    </header>
+
+    <figure class="plate hero" style={`--ar:${heroAspect}`}>
+      <video src={`${dir}/hero.mp4`} poster={`${dir}/hero.webp`} autoplay muted loop playsinline aria-label={`${p.title}, a short loop`}></video>
+    </figure>
+
+    <section class="demo" aria-labelledby="demo-h">
+      <h2 id="demo-h">Demo</h2>
+      <figure class="plate">
+        <video src={`${dir}/demo.mp4`} poster={`${dir}/demo.webp`} controls playsinline preload="none" aria-label={`${p.title} demo video`}></video>
+      </figure>
+    </section>
+  </main>
+  <SiteFooter />
+</BaseLayout>
+
+<style>
+  .brief {
+    width: min(1440px, 100% - 2 * var(--gutter));
+    margin: 0 auto;
+    padding: 8rem 0 6rem;
+  }
+  .head {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(1rem, 2.5vw, 2.5rem);
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  .tag {
+    grid-column: 1 / -1;
+    margin: 0 0 1rem;
+    color: var(--mute);
+  }
+  h1 {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: clamp(48px, 9vw, 140px);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+  }
+  .dek {
+    grid-column: 1 / span 6;
+    margin: 1.5rem 0 0;
+    font-size: clamp(18px, 1.6vw, 24px);
+    line-height: 1.35;
+    max-width: 32em;
+  }
+  .facts {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: clamp(1rem, 2.5vw, 2.5rem);
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    padding-top: 0.75rem;
+    border-top: 1.5px solid var(--ink);
+    line-height: 1.35;
+  }
+  dt {
+    color: var(--mute);
+  }
+  dd {
+    margin: 0.2rem 0 0;
+  }
+  .actions {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 0.5rem;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    padding: 0.6em 1.05em 0.62em;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    font-weight: 700;
+    line-height: 1;
+    transition:
+      background 150ms ease-in-out,
+      border-color 150ms ease-in-out;
+  }
+  .action.primary {
+    background: var(--ink);
+    color: var(--bg, #f2f3f4);
+  }
+  .action:hover {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  .action span {
+    transition: translate 200ms ease-in-out;
+  }
+  .action:hover span {
+    translate: 0.12em -0.12em;
+  }
+  .plate {
+    margin: 0;
+  }
+  .plate video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--ar, 16 / 9);
+    background: #e4e5e7;
+  }
+  .demo {
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+  h2 {
+    margin: 0 0 1.25rem;
+    padding-top: 0.75rem;
+    border-top: 1.5px solid var(--ink);
+    font-size: inherit;
+    font-weight: 700;
+  }
+  @media (max-width: 900px) {
+    .dek {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 560px) {
+    .facts {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0.75rem;
+    }
+  }
+</style>

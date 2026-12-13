@@ -12,6 +12,8 @@ import tinyThumb from '../assets/projects/tiny-trove/thumbnail.webp';
 import grandThumb from '../assets/projects/grandoku/thumbnail.webp';
 import dairaThumb from '../assets/projects/design-daira/thumbnail.webp';
 import csLoungeThumb from '../assets/projects/cs-lounge/thumbnail.webp';
+import introThumb from '../assets/projects/intro/thumbnail.webp';
+import kyaThumb from '../assets/projects/kya-khana-hai/thumbnail.webp';
 
 /**
  * 'case-study': a full write-up at /projects/<slug>.
@@ -45,7 +47,7 @@ export interface Project {
 }
 
 /** Size of the panorama surface, world px. */
-export const WORLD = { width: 1200, height: 820 };
+export const WORLD = { width: 1560, height: 860 };
 
 /** Newest first (by the end of each project's timeline). */
 export const projects: Project[] = [
@@ -63,7 +65,7 @@ export const projects: Project[] = [
     live: 'https://www.tinytrovepk.com',
     thumb: tinyThumb,
     video: '/projects/tiny-trove/thumbnail.mp4',
-    center: { x: 330, y: 290 },
+    center: { x: 330, y: 280 },
     panoWidth: 240,
   },
   {
@@ -80,7 +82,7 @@ export const projects: Project[] = [
     live: 'https://www.designdaira.com',
     thumb: dairaThumb,
     video: '/projects/design-daira/thumbnail.mp4',
-    center: { x: 880, y: 250 },
+    center: { x: 880, y: 240 },
     panoWidth: 250,
   },
   {
@@ -97,8 +99,25 @@ export const projects: Project[] = [
     live: 'https://grandoku.vercel.app/',
     thumb: grandThumb,
     video: '/projects/grandoku/thumbnail.mp4',
-    center: { x: 520, y: 560 },
+    center: { x: 560, y: 590 },
     panoWidth: 180,
+  },
+  {
+    slug: 'kya-khana-hai',
+    kind: 'project',
+    title: 'Kya Khana Hai',
+    name: "Kya Khana Hai: a one-tap answer to 'what should we eat?'",
+    summary:
+      "A one-tap answer to the daily “kya khana hai?”. It picks a restaurant for you, then lets you order, open the map or roll again. I designed and built it in Framer.",
+    timeline: 'June 2026',
+    role: 'Designer and builder',
+    discipline: 'Design and Framer build',
+    year: 2026,
+    live: 'https://khanadecider.framer.website/',
+    thumb: kyaThumb,
+    video: '/projects/kya-khana-hai/thumbnail.mp4',
+    center: { x: 1270, y: 300 },
+    panoWidth: 230,
   },
   {
     slug: 'veidi',
@@ -114,8 +133,25 @@ export const projects: Project[] = [
     live: 'https://veidi.vercel.app/',
     thumb: veidiThumb,
     video: '/projects/veidi/thumbnail.mp4',
-    center: { x: 920, y: 570 },
+    center: { x: 960, y: 610 },
     panoWidth: 220,
+  },
+  {
+    slug: 'intro',
+    kind: 'project',
+    title: 'Intro',
+    label: 'Senior project',
+    name: 'Intro: a job and interview platform with AI resume summaries',
+    summary:
+      'Our senior project at LUMS: a job and interview platform. I built the Zoom interview integration and a GPT-4o-mini pipeline that turns resumes into structured summaries, and designed and built the recruiter review screen.',
+    timeline: '2024–2025',
+    role: 'Developer and designer, in a team of four',
+    discipline: 'Senior project, LUMS (supervised by Waqar Ahmad)',
+    year: 2025,
+    thumb: introThumb,
+    video: '/projects/intro/thumbnail.mp4',
+    center: { x: 1280, y: 640 },
+    panoWidth: 230,
   },
   {
     slug: 'cs-lounge',
@@ -130,7 +166,7 @@ export const projects: Project[] = [
     discipline: 'Commissioned design work',
     year: 2024,
     thumb: csLoungeThumb,
-    center: { x: 220, y: 530 },
+    center: { x: 260, y: 610 },
     panoWidth: 190,
   },
 ];

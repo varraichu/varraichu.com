@@ -1,0 +1,182 @@
+---
+/**
+ * Homepage hero: Qasim standing, project thumbnails orbiting him on a tilted
+ * ring. Cards on the near half of the ring pass in front of him, cards on the
+ * far half behind. Motion lives in src/lib/project-ring.ts.
+ */
+import { Image, getImage } from 'astro:assets';
+import me from '../assets/me/standing.png';
+import { projects } from '../data/projects';
+
+const cards = await Promise.all(
+  projects.map(async (p) => ({
+    ...p,
+    poster: (await getImage({ src: p.thumb, width: 640, format: 'webp' })).src,
+    // Relative size, from the panorama widths (220 ≈ 1).
+    k: (p.panoWidth / 220).toFixed(3),
+  })),
+);
+---
+
+<section class="hero" aria-labelledby="hero-statement" data-ring>
+  <p id="hero-statement" class="statement">
+    Qasim Anwar is a designer and software engineer in Lahore, working on human–computer interaction and creative
+    computing. Software engineer at GoSaaS. Computer Science at LUMS, 2025.
+  </p>
+
+  <div class="stage">
+    <ul class="ring" aria-label="Selected projects">
+      {
+        cards.map((p, i) => (
+          <li class="orb" data-i={i} data-video={p.video} style={`--k:${p.k}`}>
+            <a href={`/projects/${p.slug}`} draggable="false">
+              <span class="media" style={`aspect-ratio:${p.thumb.width}/${p.thumb.height}`}>
+                <img src={p.poster} alt="" width={p.thumb.width} height={p.thumb.height} draggable="false" />
+              </span>
+              <span class="cap">
+                <span>{p.title}</span>
+                <span class="meta">
+                  {p.discipline}, {p.year}
+                </span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <Image
+      class="me"
+      src={me}
+      alt="Qasim Anwar in an orange cap, headphones and a white T-shirt, taking a mirror selfie."
+      widths={[360, 720, 1080, 1440]}
+      sizes="(max-width: 700px) 60vw, 38vh"
+      loading="eager"
+      fetchpriority="high"
+      draggable="false"
+    />
+  </div>
+
+  <a class="cue" href="#work">Index ↓</a>
+</section>
+
+<script>
+  import { initRing } from '../lib/project-ring';
+  const root = document.querySelector<HTMLElement>('[data-ring]');
+  if (root) initRing(root);
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    height: 100svh;
+    min-height: 560px;
+    overflow: hidden;
+  }
+  .statement {
+    position: absolute;
+    z-index: 5;
+    top: calc(var(--gutter) + 3.2em);
+    left: var(--gutter);
+    max-width: 21em;
+    margin: 0;
+  }
+  .cue {
+    position: absolute;
+    z-index: 5;
+    right: var(--gutter);
+    bottom: var(--gutter);
+  }
+
+  .stage {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 400ms ease-in-out;
+  }
+  .hero[data-ready] .stage {
+    opacity: 1;
+  }
+  /* No stacking context here, so each card can sit above or below the photo. */
+  .ring {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .me {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    bottom: 0;
+    height: 86%;
+    width: auto;
+    transform: translateX(-50%);
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .orb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(clamp(84px, 12vw, 210px) * var(--k));
+    will-change: transform;
+  }
+  .orb a {
+    display: block;
+    -webkit-user-drag: none;
+  }
+  .media {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background: rgb(14 13 11 / 0.06);
+  }
+  .media img,
+  .media :global(video) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+  }
+  /* Caption appears on hover or focus, beside the card, at body size. */
+  .cap {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: max-content;
+    max-width: 18em;
+    padding-top: 0.4em;
+    opacity: 0;
+    transition: opacity 150ms ease-in-out;
+    pointer-events: none;
+  }
+  .cap > span {
+    display: block;
+  }
+  .meta {
+    color: var(--mute);
+  }
+  .orb a:hover .cap,
+  .orb a:focus-visible .cap {
+    opacity: 1;
+  }
+  .orb a:hover {
+    color: inherit;
+  }
+  .orb a:focus-visible {
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 700px) {
+    .statement {
+      max-width: none;
+      right: var(--gutter);
+      top: calc(var(--gutter) + 4.2em); /* nav wraps to two lines here */
+    }
+    .me {
+      height: 66%;
+    }
+  }
+</style>

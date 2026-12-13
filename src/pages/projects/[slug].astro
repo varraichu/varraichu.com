@@ -1,9 +1,11 @@
 ---
 /**
  * Placeholder project page until the full case studies are built.
+ * Neoneo-style: text and meta on the left, images on the right, one type size.
  */
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteNav from '../../components/SiteNav.astro';
 import { projects, type Project } from '../../data/projects';
 
 export function getStaticPaths() {
@@ -11,87 +13,91 @@ export function getStaticPaths() {
 }
 
 const { project } = Astro.props as { project: Project };
+const i = projects.findIndex((p) => p.slug === project.slug);
+const next = projects[(i + 1) % projects.length];
 ---
 
 <BaseLayout title={`${project.title} — Qasim Anwar`} description={project.summary}>
+  <SiteNav current="projects" />
   <main class="project">
-    <a class="back" href="/projects">← Projects</a>
-    <h1>{project.name}</h1>
-    <p class="summary">{project.summary}</p>
-    <dl>
-      <dt>Role</dt>
-      <dd>{project.role}</dd>
-      <dt>When</dt>
-      <dd>{project.timeline}</dd>
-      {
-        project.live && (
-          <>
-            <dt>Live</dt>
-            <dd>
-              <a href={project.live} target="_blank" rel="noopener">
-                {project.live.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
-              </a>
-            </dd>
-          </>
-        )
-      }
-    </dl>
-    <Image src={project.thumb} alt="" widths={[720, 1440]} sizes="(max-width: 800px) 100vw, 720px" />
-    <p class="soon">Full case study coming soon.</p>
+    <div class="text">
+      <h1>{project.name}</h1>
+      <dl>
+        <div><dt>Role:</dt> <dd>{project.role}</dd></div>
+        <div><dt>When:</dt> <dd>{project.timeline}</dd></div>
+        {
+          project.live && (
+            <div>
+              <dt>Live:</dt>{' '}
+              <dd>
+                <a href={project.live} target="_blank" rel="noopener">
+                  {project.live.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')} ↗
+                </a>
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+      <p>{project.summary}</p>
+      <p class="mute">Full case study coming soon.</p>
+      <p class="next"><a href={`/projects/${next.slug}`}>Next: {next.title} →</a></p>
+    </div>
+    <div class="images">
+      <Image src={project.thumb} alt={`${project.title}`} widths={[720, 1440, 2000]} sizes="(max-width: 860px) 100vw, 66vw" />
+    </div>
   </main>
 </BaseLayout>
 
 <style>
   .project {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 6rem clamp(1.25rem, 4vw, 3rem);
-    color: #0e0d0b;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--gutter);
+    padding: clamp(2rem, 6vh, 4rem) var(--gutter) 6rem;
   }
-  .back {
-    color: inherit;
-    font-size: 14px;
-    text-decoration: none;
-  }
-  .back:hover {
-    text-decoration: underline;
+  .text {
+    position: sticky;
+    top: var(--gutter);
+    align-self: start;
+    max-width: 26em;
   }
   h1 {
-    margin: 2.5rem 0 1rem;
-    font-size: clamp(2rem, 5vw, 3.25rem);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1;
-  }
-  .summary {
-    margin: 0 0 2rem;
-    font-size: 1.125rem;
-    line-height: 1.4;
+    margin-bottom: 1em;
   }
   dl {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 0.4rem 1.5rem;
-    margin: 0 0 2.5rem;
-    font-size: 14px;
+    margin: 0 0 1em;
+  }
+  dl div {
+    display: flex;
+    gap: 0.3em;
   }
   dt {
-    opacity: 0.55;
+    color: var(--mute);
+    flex: none;
   }
   dd {
     margin: 0;
   }
-  dd a {
-    color: inherit;
+  p {
+    margin: 0 0 1em;
   }
-  img {
+  .mute {
+    color: var(--mute);
+  }
+  .next {
+    margin-top: 2.5em;
+  }
+  .images :global(img) {
     display: block;
     width: 100%;
     height: auto;
   }
-  .soon {
-    margin-top: 1.5rem;
-    font-size: 14px;
-    opacity: 0.55;
+  @media (max-width: 860px) {
+    .project {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .text {
+      position: static;
+    }
   }
 </style>

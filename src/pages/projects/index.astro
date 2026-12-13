@@ -1,6 +1,7 @@
 ---
 import { Image, getImage } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteNav from '../../components/SiteNav.astro';
 import { projects, WORLD } from '../../data/projects';
 
 // Panorama positions: center offsets → top-left corners, world px.
@@ -35,9 +36,8 @@ const cards = await Promise.all(
       })();
     </script>
 
-    <header class="bar">
-      <a class="home" href="/">Qasim Anwar</a>
-      <h1>Projects</h1>
+    <h1 class="visually-hidden">Projects</h1>
+    <SiteNav current="projects" variant="fixed" class="bar">
       <div class="toggles">
         <button class="toggle" type="button" data-toggle="media" aria-label="Show photos" title="Show photos">
           <svg class="icon-photo" viewBox="0 0 24 24" aria-hidden="true">
@@ -63,7 +63,7 @@ const cards = await Promise.all(
           </svg>
         </button>
       </div>
-    </header>
+    </SiteNav>
 
     <div class="stage" aria-hidden="true"></div>
 
@@ -88,7 +88,10 @@ const cards = await Promise.all(
                 />
                 <video src={p.video} poster={p.poster} muted loop playsinline preload="none" aria-hidden="true" />
               </div>
-              <span class="caption">{p.title}</span>
+              <span class="caption">
+                <span>{p.title}</span>
+                <span class="meta">{p.discipline}, {p.year}</span>
+              </span>
             </a>
           </li>
         ))
@@ -104,54 +107,13 @@ const cards = await Promise.all(
 
 <style>
   .projects-page {
-    --ink: #0e0d0b;
-    --gutter: clamp(1.25rem, 4vw, 3rem);
     color: var(--ink);
   }
 
-  /* ---------- top bar ---------- */
-  .bar {
-    position: fixed;
-    inset: 0 0 auto 0;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    gap: 2rem;
-    padding: 1.25rem var(--gutter);
-    pointer-events: none;
-    font-size: 14px;
-  }
-  .bar > * {
-    pointer-events: auto;
-  }
-  /* Small backing so the bar stays readable over projects passing under it. */
-  .home,
-  .bar h1,
-  .toggles {
-    background: #f2f3f4;
-  }
-  .home,
-  .bar h1 {
-    padding: 0.3em 0.5em;
-    margin: 0 -0.5em;
-  }
-  .toggles {
-    border-radius: 999px;
-  }
-  .home {
-    color: inherit;
-    text-decoration: none;
-  }
-  .home:hover {
-    text-decoration: underline;
-  }
-  .bar h1 {
-    margin: 0;
-    font-size: inherit;
-    font-weight: 400;
-  }
+  /* ---------- top bar (SiteNav) toggles ---------- */
   .toggles {
     margin-left: auto;
+    background: var(--bg);
     display: flex;
     gap: 0.25rem;
   }
@@ -169,10 +131,6 @@ const cards = await Promise.all(
   }
   .toggle:hover {
     background: rgba(14, 13, 11, 0.07);
-  }
-  .toggle:focus-visible {
-    outline: 1.5px solid var(--ink);
-    outline-offset: 2px;
   }
   .toggle svg {
     width: 22px;
@@ -232,16 +190,24 @@ const cards = await Promise.all(
   }
   .caption {
     display: block;
-    margin-top: 0.6rem;
+    margin-top: 0.5em;
+    transition: color 150ms ease-in-out;
+  }
+  .caption > span {
+    display: block;
+  }
+  .caption .meta {
+    color: var(--mute);
+  }
+  /* Pano captions live in world px and scale with the panorama. */
+  [data-view='pano'] .caption {
     font-size: 13px;
-    line-height: 1.3;
   }
   .card a:hover .caption,
-  .card a:focus-visible .caption {
-    text-decoration: underline;
+  .card a:hover .caption .meta {
+    color: var(--hover);
   }
   .card a:focus-visible {
-    outline: 1.5px solid var(--ink);
     outline-offset: 6px;
   }
   /* ---------- grid ---------- */

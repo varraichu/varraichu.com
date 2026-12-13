@@ -21,6 +21,9 @@ export interface Project {
   summary: string;
   timeline: string;
   role: string;
+  /** Short discipline for index rows and captions (from the CV). */
+  discipline: string;
+  year: number;
   live?: string;
   thumb: ImageMetadata;
   /** Looping thumbnail clip under /public. */
@@ -44,6 +47,8 @@ export const projects: Project[] = [
       'I designed the brand and Shopify store for Tiny Trove, a Pakistani baby clothing shop where nearly every piece is one of a kind.',
     timeline: 'Oct 2026 · about 1 week, with updates in Dec',
     role: 'Brand designer and UX lead',
+    discipline: 'Brand and e-commerce design',
+    year: 2026,
     live: 'https://www.tinytrovepk.com',
     thumb: tinyThumb,
     video: '/projects/tiny-trove/thumbnail.mp4',
@@ -58,6 +63,8 @@ export const projects: Project[] = [
       "I designed and built Design Daira's site, then rebuilt its illustrated archive after testing showed visitors loved it but couldn't use it.",
     timeline: 'Aug–Nov 2026 · archive fixes and submissions in 5 days',
     role: 'Design engineer: Figma design and the full build',
+    discipline: 'Product design and development',
+    year: 2026,
     live: 'https://www.designdaira.com',
     thumb: dairaThumb,
     video: '/projects/design-daira/thumbnail.mp4',
@@ -72,6 +79,8 @@ export const projects: Project[] = [
       'A sudoku I designed and built where nine album covers replace the digits, rethinking notes, hints and highlighting for images.',
     timeline: 'Oct 2026 · 2 days',
     role: 'Solo designer and engineer',
+    discipline: 'Solo design and engineering',
+    year: 2026,
     live: 'https://grandoku.vercel.app/',
     thumb: grandThumb,
     video: '/projects/grandoku/thumbnail.mp4',
@@ -86,6 +95,8 @@ export const projects: Project[] = [
       'I designed and built a digital Eid envelope with its own link for each of 30 friends, and they shared it on their stories.',
     timeline: 'Mar 2026 · about 1 week',
     role: 'Designer and developer',
+    discipline: 'Design and development',
+    year: 2026,
     live: 'https://veidi.vercel.app/',
     thumb: veidiThumb,
     video: '/projects/veidi/thumbnail.mp4',

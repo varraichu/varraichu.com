@@ -1,54 +1,188 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import ProjectRing from '../components/ProjectRing.astro';
 import TearOffFlyer from '../components/TearOffFlyer.astro';
+import { projects } from '../data/projects';
+
+const experience = [
+  { what: 'Associate Software Engineer, GoSaaS', when: '2025–now' },
+  { what: 'Contract Software Engineer, Pakistan Air Quality Initiative', when: '2026' },
+  { what: 'Product Development Intern, Intagleo Systems', when: '2024' },
+  { what: 'Teaching Assistant, LUMS (CS100, CS331)', when: '2023–24' },
+];
+const research = [
+  { what: 'Sha’oor, HCI course project. Interviews, thematic analysis and usability tests; teammates extended it into an ACM IDC 2025 paper', when: '2024' },
+  { what: 'Intro, senior project. Recruiter review interface with an LLM résumé pipeline', when: '2024–25' },
+  { what: 'CS Lounge posters, 30+ commissioned by the LUMS Computer Science department', when: '2024' },
+];
 ---
 
 <BaseLayout>
+  <SiteNav variant="overlay" />
 
   <main>
-    <!-- the forehead -->
-    <section class="hero" aria-labelledby="hero-title">
-      <h1 id="hero-title">Qasim Anwar</h1>
-      <p>Software engineer mixing creativity with technology. LUMS CS '25.</p>
+    <ProjectRing />
+
+    <section id="work" class="block" aria-labelledby="work-label">
+      <h2 id="work-label" class="label">Index</h2>
+      <div class="body">
+        <ol class="rows">
+          {
+            projects.map((p) => (
+              <li>
+                <a href={`/projects/${p.slug}`}>
+                  <span>{p.title}</span>
+                  <span class="mute">{p.discipline}</span>
+                  <span class="mute year">{p.year}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="more"><a href="/projects">All projects →</a></p>
+      </div>
     </section>
 
-    <section id="work" class="placeholder"><p>Work goes here.</p></section>
-    <section id="about" class="placeholder"><p>About goes here.</p></section>
+    <section id="about" class="block" aria-labelledby="about-label">
+      <h2 id="about-label" class="label">About</h2>
+      <div class="body">
+        <div class="prose">
+          <p>
+            I design interfaces and build them myself. By day I’m a software engineer at GoSaaS; around that I
+            design and build sites and products for clients and for fun, from a Shopify store for one-of-a-kind
+            baby clothes to a sudoku played with album covers.
+          </p>
+          <p>
+            I studied Computer Science at LUMS (2021–2025) and graduated with distinction, with coursework in
+            human–computer interaction, perception, human memory and psychology. My interests are
+            human–computer interaction, human–AI interaction, and interactive and creative computing.
+          </p>
+        </div>
+
+        <h3 class="sub">Experience</h3>
+        <ul class="rows">
+          {
+            experience.map((r) => (
+              <li>
+                <span class="wide">{r.what}</span>
+                <span class="mute year">{r.when}</span>
+              </li>
+            ))
+          }
+        </ul>
+
+        <h3 class="sub">Research and design work</h3>
+        <ul class="rows">
+          {
+            research.map((r) => (
+              <li>
+                <span class="wide">{r.what}</span>
+                <span class="mute year">{r.when}</span>
+              </li>
+            ))
+          }
+        </ul>
+
+        <h3 class="sub">Education</h3>
+        <ul class="rows">
+          <li>
+            <span class="wide">B.S. Computer Science, Lahore University of Management Sciences. With distinction</span>
+            <span class="mute year">2025</span>
+          </li>
+        </ul>
+
+        <p class="more"><a href="/cv/QasimAnwar_CV.pdf" target="_blank" rel="noopener">Full CV (PDF) ↗</a></p>
+      </div>
+    </section>
   </main>
 
   <TearOffFlyer />
+
+  <footer>
+    <SiteNav label="Footer" />
+  </footer>
 </BaseLayout>
 
 <style>
-  .hero {
-    min-height: 100svh;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: 0 clamp(1.25rem, 4vw, 3rem) 12vh;
-    color: #0e0d0b;
+  /* Neoneo-style two columns: a label on the left, content on the right. */
+  .block {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: 1em var(--gutter);
+    padding: clamp(4rem, 10vh, 8rem) var(--gutter);
+    scroll-margin-top: 1rem;
   }
-  .hero h1 {
+  .label {
+    color: var(--mute);
+  }
+  .rows {
     margin: 0;
-    font-size: clamp(3.5rem, 11vw, 11rem);
-    font-weight: 700;
-    letter-spacing: -0.05em;
-    line-height: 0.85;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid rgb(14 13 11 / 0.15);
   }
-  .hero p {
-    margin: 1.5rem 0 0;
-    max-width: 32ch;
-    font-size: clamp(1rem, 1.4vw, 1.25rem);
-    line-height: 1.35;
+  .rows li,
+  .rows a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 5em;
+    gap: var(--gutter);
+  }
+  .rows li {
+    border-bottom: 1px solid rgb(14 13 11 / 0.15);
+  }
+  .rows li > span,
+  .rows a {
+    padding: 0.45em 0;
+  }
+  .rows a {
+    grid-column: 1 / -1;
+  }
+  .rows a:hover,
+  .rows a:hover .mute {
+    color: var(--hover);
+  }
+  .wide {
+    grid-column: 1 / 3;
+  }
+  .mute {
+    color: var(--mute);
+    transition: color 150ms ease-in-out;
+  }
+  .year {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .more {
+    margin: 1.2em 0 0;
+  }
+  .prose {
+    max-width: 34em;
+    margin-bottom: 3em;
+  }
+  .prose p {
+    margin: 0 0 1em;
+  }
+  .sub {
+    color: var(--mute);
+    margin: 2.2em 0 0.5em;
   }
 
-  .placeholder {
-    min-height: 70svh;
-    display: grid;
-    place-items: center;
-    font-size: 14px;
-    color: #0e0d0b;
-    border-top: 1px solid #eee;
-    scroll-margin-top: 80px;
+  @media (max-width: 760px) {
+    .block {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .rows a {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .rows a .mute:not(.year) {
+      display: none;
+    }
+    .rows li {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .wide {
+      grid-column: 1;
+    }
   }
 </style>

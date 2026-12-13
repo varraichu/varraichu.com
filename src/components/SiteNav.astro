@@ -1,0 +1,85 @@
+---
+/**
+ * Site navigation, neoneo-style: plain text, one size, gray on hover.
+ * `variant`: 'static' sits in the flow, 'overlay' floats over a hero,
+ * 'fixed' stays pinned (the projects panorama). Anything slotted in goes
+ * at the right end (the projects page's view toggles).
+ */
+interface Props {
+  current?: 'home' | 'projects';
+  variant?: 'static' | 'overlay' | 'fixed';
+  label?: string;
+  class?: string;
+}
+
+const { current, variant = 'static', label = 'Main', class: extra } = Astro.props;
+
+const links = [
+  { href: '/projects', label: 'Projects', key: 'projects' },
+  { href: '/#about', label: 'About', key: 'about' },
+  { href: '/cv/QasimAnwar_CV.pdf', label: 'CV', key: 'cv' },
+  { href: '/#contact', label: 'Contact', key: 'contact' },
+];
+---
+
+<nav class:list={['site-nav', variant, extra]} aria-label={label}>
+  <a class="name" href="/" aria-current={current === 'home' ? 'page' : undefined}>Qasim Anwar</a>
+  <ul>
+    {
+      links.map((l) => (
+        <li>
+          <a
+            href={l.href}
+            aria-current={current === l.key ? 'page' : undefined}
+            {...(l.key === 'cv' ? { target: '_blank', rel: 'noopener' } : {})}
+          >
+            {l.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <slot />
+</nav>
+
+<style>
+  .site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4em 2em;
+    padding: var(--gutter);
+    z-index: 10;
+  }
+  .overlay {
+    position: absolute;
+    inset: 0 0 auto 0;
+  }
+  .fixed {
+    position: fixed;
+    inset: 0 0 auto 0;
+    pointer-events: none;
+  }
+  .fixed > * {
+    pointer-events: auto;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.1em;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Neoneo marks where you are in gray, not bold. */
+  [aria-current='page'] {
+    color: var(--hover);
+  }
+  /* Over the panorama, a flat backing keeps the words readable as cards pass under. */
+  .fixed .name,
+  .fixed ul {
+    background: var(--bg);
+    padding: 0.15em 0.4em;
+    margin: -0.15em -0.4em;
+  }
+</style>

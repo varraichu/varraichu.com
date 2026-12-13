@@ -17,6 +17,7 @@ const { slug, heroAspect = '16 / 9' } = Astro.props;
 const p = projects.find((x) => x.slug === slug)!;
 const dir = `/projects/${p.slug}`;
 const tag = [p.label, p.timeline].filter(Boolean).join(' · ');
+import Ne from './Ne.astro';
 ---
 
 <BaseLayout title={`${p.title} — Qasim Anwar`} description={p.summary}>
@@ -45,7 +46,7 @@ const tag = [p.label, p.timeline].filter(Boolean).join(' · ');
           <ul class="actions">
             <li>
               <a class="action primary" href={p.live} target="_blank" rel="noopener">
-                Visit the site <span aria-hidden="true">↗</span>
+                Visit the site <span aria-hidden="true"><Ne /></span>
               </a>
             </li>
           </ul>

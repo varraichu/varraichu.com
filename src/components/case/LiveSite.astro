@@ -14,12 +14,13 @@ interface Props {
 }
 const { url, title, embeddable, fallbackVideo, fallbackPoster } = Astro.props;
 const host = url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+import Ne from '../Ne.astro';
 ---
 
 <section class="live wide reveal" aria-label={`${title}, live`}>
   <div class="head">
     <h2>Try it live</h2>
-    <a href={url} target="_blank" rel="noopener">{host} ↗</a>
+    <a href={url} target="_blank" rel="noopener">{host} <Ne /></a>
   </div>
 
   {
@@ -54,7 +55,7 @@ const host = url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
           <a class="screen fallback" href={url} target="_blank" rel="noopener">
             <video data-autoplay src={fallbackVideo} poster={fallbackPoster} muted loop playsinline preload="none" />
             <span class="cover static">
-              <span>Open live ↗</span>
+              <span>Open live <Ne /></span>
             </span>
           </a>
         </div>
@@ -64,7 +65,7 @@ const host = url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
 
   <a class="pocket" href={url} target="_blank" rel="noopener">
     {fallbackPoster && <img src={fallbackPoster} alt="" loading="lazy" />}
-    <span class="pocket-cta">Open {host} ↗</span>
+    <span class="pocket-cta">Open {host} <Ne /></span>
   </a>
 </section>
 

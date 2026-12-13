@@ -45,12 +45,15 @@ export function initRing(root: HTMLElement) {
     const s = stage.getBoundingClientRect();
     cx = s.width * 0.5;
     cy = s.height * 0.47;
-    rx = s.width < 700 ? s.width * 0.46 : Math.min(s.width * 0.4, s.height * 0.42);
-    ry = rx * 0.34;
     orbs.forEach((o, i) => {
       sizes[i].w = o.offsetWidth;
       sizes[i].h = (o.querySelector('.media') as HTMLElement).offsetHeight;
     });
+    // Keep the widest card inside the stage at the ends of the orbit.
+    const widest = Math.max(...sizes.map((z) => z.w)) * NEAR_SCALE;
+    const fit = s.width / 2 - widest / 2 - 12;
+    rx = Math.min(s.width < 700 ? s.width * 0.46 : Math.min(s.width * 0.4, s.height * 0.42), fit);
+    ry = rx * (s.width < 700 ? 0.62 : 0.4);
   }
 
   function place() {

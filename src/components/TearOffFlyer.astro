@@ -57,6 +57,7 @@ const stickers = [
   { text: 'Pick me!', pos: 'left:0;bottom:2%', size: 38, rot: -12, spikes: 13, tone: 'ink' },
   { text: 'Love me!', pos: 'right:0;bottom:8%', size: 36, rot: 8, spikes: 13, tone: 'paper' },
 ];
+import Ne from './Ne.astro';
 ---
 
 <footer class="wall" id="contact" data-strips={STRIP_COUNT}>
@@ -144,12 +145,12 @@ const stickers = [
         <div class="fold" style="--d:1">
           <div class="slip-row paper">
             <span class="slip-k">linkedin</span>
-            <a class="slip-v" href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer">/in/qasim-anwar ↗</a>
+            <a class="slip-v" href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer">/in/qasim-anwar <Ne /></a>
           </div>
           <div class="fold" style="--d:2">
             <div class="slip-row paper">
               <span class="slip-k">instagram</span>
-              <a class="slip-v" href={CONTACT.instagram} target="_blank" rel="noopener noreferrer">@varraichu.png ↗</a>
+              <a class="slip-v" href={CONTACT.instagram} target="_blank" rel="noopener noreferrer">@varraichu.png <Ne /></a>
             </div>
           </div>
         </div>

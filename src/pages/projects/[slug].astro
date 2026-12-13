@@ -53,6 +53,7 @@ const all = await getCollection('caseStudies');
 const order = projects.map((p) => p.slug).filter((s) => all.some((e) => e.data.slug === s));
 const next = all.find((e) => e.data.slug === order[(order.indexOf(d.slug) + 1) % order.length])!.data;
 const nextName = next.title.split(':')[0];
+import Ne from '../../components/Ne.astro';
 ---
 
 <BaseLayout title={`${name} — Qasim Anwar`} description={d.summary} iconColor={pal.accent}>
@@ -75,7 +76,7 @@ const nextName = next.title.split(':')[0];
           Object.entries(d.links).map(([k, url], i) => (
             <li>
               <a class:list={['action', { primary: i === 0 }]} href={url} target="_blank" rel="noopener">
-                {linkLabels[k] ?? k} <span aria-hidden="true">↗</span>
+                {linkLabels[k] ?? k} <span aria-hidden="true"><Ne /></span>
               </a>
             </li>
           ))

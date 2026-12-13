@@ -60,7 +60,8 @@ const cards = await Promise.all(
   .line {
     position: absolute;
     z-index: 5;
-    top: var(--gutter);
+    /* Below the pinned nav (two lines on phones). */
+    top: calc(var(--gutter) + 4.5em);
     left: var(--gutter);
     max-width: 22em;
     margin: 0;
@@ -101,7 +102,7 @@ const cards = await Promise.all(
     position: absolute;
     top: 0;
     left: 0;
-    width: calc(clamp(84px, 11vw, 200px) * var(--k));
+    width: calc(clamp(112px, 13.5vw, 240px) * var(--k));
     will-change: transform;
   }
   .orb a {

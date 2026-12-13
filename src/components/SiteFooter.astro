@@ -11,6 +11,7 @@ const links = [
   { what: 'Instagram', detail: '@varraichu.png', href: 'https://www.instagram.com/varraichu.png/' },
   { what: 'CV', detail: 'PDF', href: '/cv/QasimAnwar_CV.pdf' },
 ];
+import Ne from './Ne.astro';
 ---
 
 <footer class="contact" id="contact" aria-labelledby="contact-label">
@@ -35,7 +36,7 @@ const links = [
             <a href={l.href} target="_blank" rel="noopener">
               <span>{l.what}</span>
               <span class="mute">{l.detail}</span>
-              <span class="mute arrow">↗</span>
+              <span class="mute arrow"><Ne /></span>
             </a>
           </li>
         ))

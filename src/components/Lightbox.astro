@@ -63,7 +63,10 @@ const { items, label = 'Image viewer' } = Astro.props;
         Object.assign(f, { src: `${it.pdf}#view=FitH&toolbar=1`, title: it.caption });
         slot.append(f);
         const a = document.createElement('a');
-        Object.assign(a, { href: it.pdf, target: '_blank', rel: 'noopener', textContent: 'Open PDF ↗', className: 'pdf-link' });
+        Object.assign(a, { href: it.pdf, target: '_blank', rel: 'noopener', className: 'pdf-link' });
+        // A drawn arrow: the ↗ character turns into an emoji on iPhones.
+        a.innerHTML =
+          'Open PDF <svg viewBox="0 0 12 12" width="0.7em" height="0.7em" aria-hidden="true" style="display:inline-block;vertical-align:-0.02em;overflow:visible"><path d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         meta.replaceChildren(a);
       } else if (it.video) {
         const v = document.createElement('video');

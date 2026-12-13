@@ -5,6 +5,11 @@ import SiteNav from '../../components/SiteNav.astro';
 import { projects, WORLD } from '../../data/projects';
 
 // Panorama positions: center offsets → top-left corners, world px.
+const filters = [
+  { key: 'all', label: 'All' },
+  { key: 'case-study', label: 'Case studies' },
+] as const;
+
 const cards = await Promise.all(
   projects.map(async (p) => {
     const mediaH = (p.panoWidth * p.thumb.height) / p.thumb.width;
@@ -20,7 +25,7 @@ const cards = await Promise.all(
 ---
 
 <BaseLayout title="Projects — Qasim Anwar" description="Projects by Qasim Anwar.">
-  <div class="projects-page" data-view="pano" data-media="video">
+  <div class="projects-page" data-view="pano" data-media="video" data-filter="all">
     <script is:inline>
       // Pick the starting view before first paint so nothing jumps.
       (function () {
@@ -29,6 +34,7 @@ const cards = await Promise.all(
         var view =
           sessionStorage.getItem('projects:view2') || 'pano';
         var media = sessionStorage.getItem('projects:media') || (reduce ? 'photo' : 'video');
+        root.dataset.filter = sessionStorage.getItem('projects:filter') || 'all';
         root.dataset.view = view;
         root.dataset.media = media;
         if (view === 'pano') document.documentElement.classList.add('is-pano');
@@ -37,6 +43,15 @@ const cards = await Promise.all(
 
     <h1 class="visually-hidden">Projects</h1>
     <SiteNav current="projects" variant="fixed" class="bar">
+      <div class="filters" role="group" aria-label="Show">
+        {
+          filters.map((f) => (
+            <button class="filter" type="button" data-filter-key={f.key} aria-pressed="false">
+              {f.label}
+            </button>
+          ))
+        }
+      </div>
       <div class="toggles">
         <button class="toggle" type="button" data-toggle="media" aria-label="Show photos" title="Show photos">
           <svg class="icon-photo" viewBox="0 0 24 24" aria-hidden="true">
@@ -72,6 +87,7 @@ const cards = await Promise.all(
         cards.map((p) => (
           <li
             class="card"
+            data-kind={p.kind}
             data-cx={p.center.x}
             data-cy={p.center.y}
             style={`--x:${p.x}px;--y:${p.y}px;--w:${p.panoWidth}px`}
@@ -98,7 +114,18 @@ const cards = await Promise.all(
 
 <script>
   import { initProjects } from '../../lib/projects-page';
-  initProjects(document.querySelector<HTMLElement>('.projects-page')!);
+  const page = document.querySelector<HTMLElement>('.projects-page')!;
+  initProjects(page);
+
+  // All / Case studies: CSS hides the cards that don't match data-filter.
+  const buttons = [...page.querySelectorAll<HTMLButtonElement>('[data-filter-key]')];
+  const setFilter = (key: string) => {
+    page.dataset.filter = key;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filterKey === key)));
+    sessionStorage.setItem('projects:filter', key);
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => setFilter(b.dataset.filterKey!)));
+  setFilter(page.dataset.filter ?? 'all');
 </script>
 
 <style>
@@ -106,9 +133,38 @@ const cards = await Promise.all(
     color: var(--ink);
   }
 
+  /* ---------- top bar (SiteNav): filters, then toggles ---------- */
+  .filters {
+    display: flex;
+    gap: 1.1em;
+    margin-left: auto;
+  }
+  .filter {
+    padding: 0.2em 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--hover);
+    cursor: pointer;
+    transition: color 150ms ease-in-out;
+  }
+  .filter:hover {
+    color: var(--accent);
+  }
+  .filter[aria-pressed='true'] {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.3em;
+  }
+  [data-filter='case-study'] .card:not([data-kind='case-study']) {
+    display: none;
+  }
+
   /* ---------- top bar (SiteNav) toggles ---------- */
   .toggles {
-    margin-left: auto;
+    margin-left: 1.5rem;
     background: var(--bg);
     display: flex;
     gap: 0.25rem;

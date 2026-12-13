@@ -12,8 +12,15 @@ import tinyThumb from '../assets/projects/tiny-trove/thumbnail.webp';
 import grandThumb from '../assets/projects/grandoku/thumbnail.webp';
 import dairaThumb from '../assets/projects/design-daira/thumbnail.webp';
 
+/**
+ * 'case-study': a full write-up at /projects/<slug>.
+ * 'project': lighter work, screenshots and a short description.
+ */
+export type ProjectKind = 'case-study' | 'project';
+
 export interface Project {
   slug: string;
+  kind: ProjectKind;
   /** Short name used as the caption. */
   title: string;
   /** Full case-study title. */
@@ -41,6 +48,7 @@ export const WORLD = { width: 1200, height: 820 };
 export const projects: Project[] = [
   {
     slug: 'tiny-trove',
+    kind: 'case-study',
     title: 'Tiny Trove',
     name: 'Tiny Trove: an online store for one-of-a-kind baby clothes',
     summary:
@@ -57,6 +65,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'design-daira',
+    kind: 'case-study',
     title: 'Design Daira',
     name: "Design Daira: a playful home and a walk-through archive for Pakistan's creatives",
     summary:
@@ -73,6 +82,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'grandoku',
+    kind: 'case-study',
     title: 'Grandoku',
     name: 'Grandoku: sudoku where the numbers are pictures',
     summary:
@@ -89,6 +99,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'veidi',
+    kind: 'case-study',
     title: 'Veidi',
     name: 'Veidi: an Eid envelope for 30 friends',
     summary:

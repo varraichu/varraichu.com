@@ -42,10 +42,10 @@ const heroPoster = stillFor(d.heroVideo);
 const heroSize = await sizeOf(heroPoster);
 
 const linkLabels: Record<string, string> = {
-  live: 'Live site',
-  repo: 'Code',
-  archive: 'Archive',
-  film: 'Film',
+  live: 'Visit the live site',
+  repo: 'Code on GitHub',
+  archive: 'The archive',
+  film: 'Walkthrough film',
 };
 
 // Next project, in the same order as the homepage ring.
@@ -70,6 +70,17 @@ const nextName = next.title.split(':')[0];
         <span class="dek">{dek}</span>
       </h1>
       <p class="summary">{d.summary}</p>
+      <ul class="actions">
+        {
+          Object.entries(d.links).map(([k, url], i) => (
+            <li>
+              <a class:list={['action', { primary: i === 0 }]} href={url} target="_blank" rel="noopener">
+                {linkLabels[k] ?? k} <span aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </header>
 
     <dl class="facts">
@@ -82,14 +93,6 @@ const nextName = next.title.split(':')[0];
         )
       }
       {
-        d.timeline && (
-          <div>
-            <dt>Timeline</dt>
-            <dd>{d.timeline}</dd>
-          </div>
-        )
-      }
-      {
         d.stack.length > 0 && (
           <div>
             <dt>Built with</dt>
@@ -97,21 +100,6 @@ const nextName = next.title.split(':')[0];
           </div>
         )
       }
-      <div>
-        <dt>Links</dt>
-        <dd>
-          {
-            Object.entries(d.links).map(([k, url], i) => (
-              <>
-                {i > 0 && ', '}
-                <a href={url} target="_blank" rel="noopener">
-                  {linkLabels[k] ?? k} ↗
-                </a>
-              </>
-            ))
-          }
-        </dd>
-      </div>
       {
         d.credits && (
           <div class="credits">
@@ -239,16 +227,58 @@ const nextName = next.title.split(':')[0];
   }
   .summary {
     grid-column: 9 / span 4;
+    grid-row: 2;
     margin: 0;
     font-size: var(--fs-body);
     line-height: 1.4;
     text-wrap: pretty;
   }
 
+  /* ---------- links: pills, the first one filled ---------- */
+  .actions {
+    grid-column: 9 / span 4;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    padding: 0.6em 1.05em 0.62em;
+    border: 1.5px solid var(--cs-ink);
+    border-radius: 999px;
+    font-size: var(--fs-small);
+    font-weight: 700;
+    line-height: 1;
+    transition:
+      background 150ms ease-in-out,
+      color 150ms ease-in-out,
+      border-color 150ms ease-in-out;
+  }
+  .action.primary {
+    background: var(--cs-ink);
+    color: var(--cs-bg);
+  }
+  .case .action:hover {
+    border-color: var(--cs-accent-ink);
+    background: var(--cs-accent-ink);
+    color: var(--cs-bg);
+  }
+  .action span {
+    transition: translate 200ms ease-in-out;
+  }
+  .action:hover span {
+    translate: 0.12em -0.12em;
+  }
+
   /* ---------- facts strip ---------- */
   .facts {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: var(--col-gap);
     margin-top: clamp(2rem, 4.5vw, 3.75rem);
     margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
@@ -258,7 +288,11 @@ const nextName = next.title.split(':')[0];
     line-height: 1.35;
   }
   .facts div {
+    grid-column: span 5;
     padding: 0.8em 0 1em;
+  }
+  .facts div + div {
+    grid-column: 6 / -1;
   }
   .facts .credits {
     grid-column: 1 / -1;
@@ -477,7 +511,8 @@ const nextName = next.title.split(':')[0];
     .dek {
       grid-column: 1 / span 7;
     }
-    .summary {
+    .summary,
+    .actions {
       grid-column: 8 / span 5;
     }
   }
@@ -492,15 +527,9 @@ const nextName = next.title.split(':')[0];
       margin-top: 1.25rem;
     }
     .facts {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      display: block;
     }
-    .facts div + div:nth-child(odd) {
-      border-top: 1px solid var(--rule);
-    }
-    .facts div:nth-child(2) {
-      border-top: 0;
-    }
-    .facts div:nth-child(n + 3) {
+    .facts div + div {
       border-top: 1px solid var(--rule);
     }
     .hero {

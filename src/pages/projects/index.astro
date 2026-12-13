@@ -1,123 +1,59 @@
 ---
-import { Image, getImage } from 'astro:assets';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import SiteNav from '../../components/SiteNav.astro';
+import { getImage } from 'astro:assets';
+import PanoBoard, { type BoardItem } from '../../components/PanoBoard.astro';
 import { projects, WORLD } from '../../data/projects';
 
-// Panorama positions: center offsets → top-left corners, world px.
 const filters = [
   { key: 'all', label: 'All' },
   { key: 'case-study', label: 'Case studies' },
 ] as const;
 
-const cards = await Promise.all(
+const items: BoardItem[] = await Promise.all(
   projects.map(async (p) => {
-    const mediaH = (p.panoWidth * p.thumb.height) / p.thumb.width;
-    const poster = await getImage({ src: p.thumb, width: 960, format: 'webp' });
+    const sizes = await Promise.all([480, 960, 1440].map((width) => getImage({ src: p.thumb, width, format: 'webp' })));
     return {
-      ...p,
-      poster: poster.src,
-      x: p.center.x - p.panoWidth / 2,
-      y: p.center.y - mediaH / 2,
+      key: p.slug,
+      kind: p.kind,
+      caption: p.title,
+      meta: p.label,
+      href: `/projects/${p.slug}`,
+      thumb: sizes[1].src,
+      srcset: sizes.map((s, i) => `${s.src} ${[480, 960, 1440][i]}w`).join(', '),
+      w: p.thumb.width,
+      h: p.thumb.height,
+      video: p.video,
+      poster: sizes[1].src,
+      cx: p.center.x,
+      cy: p.center.y,
+      panoWidth: p.panoWidth,
     };
   }),
 );
 ---
 
-<BaseLayout title="Projects — Qasim Anwar" description="Projects by Qasim Anwar.">
-  <div class="projects-page" data-view="pano" data-media="video" data-filter="all">
-    <script is:inline>
-      // Pick the starting view before first paint so nothing jumps.
-      (function () {
-        var root = document.currentScript.parentElement;
-        var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var view =
-          sessionStorage.getItem('projects:view2') || 'pano';
-        var media = sessionStorage.getItem('projects:media') || (reduce ? 'photo' : 'video');
-        root.dataset.filter = sessionStorage.getItem('projects:filter') || 'all';
-        root.dataset.view = view;
-        root.dataset.media = media;
-        if (view === 'pano') document.documentElement.classList.add('is-pano');
-      })();
-    </script>
-
-    <h1 class="visually-hidden">Projects</h1>
-    <SiteNav current="projects" variant="fixed" class="bar">
-      <div class="filters" role="group" aria-label="Show">
-        {
-          filters.map((f) => (
-            <button class="filter" type="button" data-filter-key={f.key} aria-pressed="false">
-              {f.label}
-            </button>
-          ))
-        }
-      </div>
-      <div class="toggles">
-        <button class="toggle" type="button" data-toggle="media" aria-label="Show photos" title="Show photos">
-          <svg class="icon-photo" viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="3.5" y="5.5" width="17" height="13" rx="1" />
-            <path d="M3.5 16l5-5 4 4 2.5-2.5 5.5 5" />
-            <circle cx="15.5" cy="9.5" r="1.25" />
-          </svg>
-          <svg class="icon-video" viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="3.5" y="5.5" width="17" height="13" rx="1" />
-            <path d="M10.5 9.25v5.5l4.5-2.75z" />
-          </svg>
+<PanoBoard
+  title="Projects — Qasim Anwar"
+  description="Projects by Qasim Anwar."
+  heading="Projects"
+  current="projects"
+  items={items}
+  world={WORLD}
+  storageKey="projects"
+>
+  <div slot="bar" class="filters" role="group" aria-label="Show">
+    {
+      filters.map((f) => (
+        <button class="filter" type="button" data-filter-key={f.key} aria-pressed="false">
+          {f.label}
         </button>
-        <button class="toggle" type="button" data-toggle="view" aria-label="Show grid" title="Show grid">
-          <svg class="icon-grid" viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="4" y="4" width="6.5" height="6.5" />
-            <rect x="13.5" y="4" width="6.5" height="6.5" />
-            <rect x="4" y="13.5" width="6.5" height="6.5" />
-            <rect x="13.5" y="13.5" width="6.5" height="6.5" />
-          </svg>
-          <svg class="icon-pano" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3.5 5.5Q12 9.5 20.5 5.5V18.5Q12 14.5 3.5 18.5Z" />
-            <path d="M9 7.6V16.4M15 7.6V16.4" />
-          </svg>
-        </button>
-      </div>
-    </SiteNav>
-
-    <div class="stage" aria-hidden="true"></div>
-
-    <ul class="field" data-world-w={WORLD.width} data-world-h={WORLD.height}
-      style={`--world-w:${WORLD.width}px;--world-h:${WORLD.height}px`}>
-      {
-        cards.map((p) => (
-          <li
-            class="card"
-            data-kind={p.kind}
-            data-cx={p.center.x}
-            data-cy={p.center.y}
-            style={`--x:${p.x}px;--y:${p.y}px;--w:${p.panoWidth}px`}
-          >
-            <a href={`/projects/${p.slug}`} draggable="false">
-              <div class="media" style={`aspect-ratio:${p.thumb.width}/${p.thumb.height}`}>
-                <Image
-                  src={p.thumb}
-                  alt=""
-                  widths={[480, 960, 1440]}
-                  sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 33vw"
-                  draggable="false"
-                />
-                <video src={p.video} poster={p.poster} muted loop playsinline preload="none" aria-hidden="true" />
-              </div>
-              <span class="caption">{p.title}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+      ))
+    }
   </div>
-</BaseLayout>
+</PanoBoard>
 
 <script>
-  import { initProjects } from '../../lib/projects-page';
-  const page = document.querySelector<HTMLElement>('.projects-page')!;
-  initProjects(page);
-
   // All / Case studies: CSS hides the cards that don't match data-filter.
+  const page = document.querySelector<HTMLElement>('.projects-page')!;
   const buttons = [...page.querySelectorAll<HTMLButtonElement>('[data-filter-key]')];
   const setFilter = (key: string) => {
     page.dataset.filter = key;
@@ -129,10 +65,6 @@ const cards = await Promise.all(
 </script>
 
 <style>
-  .projects-page {
-    color: var(--ink);
-  }
-
   /* ---------- top bar (SiteNav): filters, then toggles ---------- */
   .filters {
     display: flex;
@@ -158,166 +90,8 @@ const cards = await Promise.all(
     text-decoration-thickness: 1.5px;
     text-underline-offset: 0.3em;
   }
-  [data-filter='case-study'] .card:not([data-kind='case-study']) {
+  :global([data-filter='case-study'] .card:not([data-kind='case-study'])) {
     display: none;
   }
 
-  /* ---------- top bar (SiteNav) toggles ---------- */
-  .toggles {
-    margin-left: 1.5rem;
-    background: var(--bg);
-    display: flex;
-    gap: 0.25rem;
-  }
-  .toggle {
-    width: 40px;
-    height: 40px;
-    display: grid;
-    place-items: center;
-    padding: 0;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
-  }
-  .toggle:hover {
-    background: rgba(14, 13, 11, 0.07);
-  }
-  .toggle svg {
-    width: 22px;
-    height: 22px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linejoin: round;
-  }
-  /* Each toggle shows the icon of what it switches to. */
-  .icon-video,
-  .icon-pano {
-    display: none;
-  }
-  [data-media='photo'] .icon-photo,
-  [data-view='grid'] .icon-grid {
-    display: none;
-  }
-  [data-media='photo'] .icon-video,
-  [data-view='grid'] .icon-pano {
-    display: block;
-  }
-
-  /* ---------- shared pieces ---------- */
-  .field {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .field a {
-    display: block;
-    color: inherit;
-    text-decoration: none;
-    -webkit-user-drag: none;
-  }
-  .field img,
-  .field video {
-    display: block;
-    user-select: none;
-    -webkit-user-drag: none;
-  }
-  .media {
-    position: relative;
-    overflow: hidden;
-    background: rgba(14, 13, 11, 0.05);
-  }
-  .media img,
-  .media video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  [data-media='photo'] .media video {
-    display: none;
-  }
-  .caption {
-    display: block;
-    margin-top: 0.5em;
-    transition: color 150ms ease-in-out;
-  }
-  .caption > span {
-    display: block;
-  }
-  .caption .meta {
-    color: var(--mute);
-  }
-  /* Pano captions live in world px and scale with the panorama. */
-  [data-view='pano'] .caption {
-    font-size: 13px;
-  }
-  .card a:hover .caption,
-  .card a:hover .caption .meta {
-    color: var(--accent);
-  }
-  .card a:focus-visible {
-    outline-offset: 6px;
-  }
-  /* ---------- grid ---------- */
-  [data-view='grid'] .stage {
-    display: none;
-  }
-  [data-view='grid'] .field {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: start;
-    gap: clamp(2.5rem, 5vw, 4.5rem) clamp(1.25rem, 3vw, 2.5rem);
-    padding: 7rem var(--gutter) 6rem;
-  }
-  @media (max-width: 900px) {
-    [data-view='grid'] .field {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (max-width: 560px) {
-    [data-view='grid'] .field {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  /* ---------- panorama ---------- */
-  :global(html.is-pano),
-  :global(html.is-pano body) {
-    overflow: hidden;
-    overscroll-behavior: none;
-  }
-  [data-view='pano'] .stage {
-    position: fixed;
-    inset: 0;
-    cursor: grab;
-    touch-action: none;
-  }
-  [data-view='pano'] .field {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: var(--world-w);
-    height: var(--world-h);
-    transform-origin: 0 0;
-    touch-action: none;
-    cursor: grab;
-  }
-  [data-view='pano']:not([data-ready]) .field {
-    visibility: hidden;
-  }
-  [data-view='pano'] .card {
-    position: absolute;
-    left: var(--x);
-    top: var(--y);
-    width: var(--w);
-  }
-  [data-view='pano'].is-dragging .stage,
-  [data-view='pano'].is-dragging .field,
-  [data-view='pano'].is-dragging .field a {
-    cursor: grabbing;
-  }
 </style>

@@ -1,0 +1,147 @@
+---
+/**
+ * CS Lounge Redesign: a non-coding project. A short write-up (details to
+ * come) and the posters, which open in the lightbox.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteNav from '../../components/SiteNav.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import Lightbox, { type LightboxItem } from '../../components/Lightbox.astro';
+import { projects } from '../../data/projects';
+import posters from '../../data/cs-lounge.json';
+
+const p = projects.find((x) => x.slug === 'cs-lounge')!;
+
+const SETS = ['Instructor Posters', 'Alumni Posters', 'Women in Stem', 'Demo Instructor Posters'];
+const LABEL: Record<string, string> = {
+  'Instructor Posters': 'Faculty',
+  'Alumni Posters': 'Alumni',
+  'Women in Stem': 'Women in STEM',
+  'Demo Instructor Posters': 'Early directions',
+};
+const nameOf = (id: string, set: string) =>
+  id
+    .replace(/^cs-lounge-/, '')
+    .replace(set.toLowerCase().replace(/ /g, '-') + '-', '')
+    .replace(/-poster-01$|-01$/, '')
+    .replace(/-/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+
+const sets = SETS.map((set) => ({ set, label: LABEL[set], items: posters.filter((r) => r.set === set) }));
+const ordered = sets.flatMap((s) => s.items);
+const popups: LightboxItem[] = ordered.map((r) => ({
+  src: r.src,
+  w: r.w,
+  h: r.h,
+  caption: nameOf(r.id, r.set!),
+  meta: LABEL[r.set!],
+}));
+---
+
+<BaseLayout title="CS Lounge Redesign — Qasim Anwar" description={p.summary}>
+  <SiteNav current="projects" variant="fixed" />
+  <main class="cs">
+    <header class="head">
+      <p class="tag">{p.label} · {p.timeline}</p>
+      <h1>CS Lounge Redesign</h1>
+      <p class="dek">{p.summary}</p>
+    </header>
+
+    {
+      sets.map((s) => (
+        <section class="set" aria-labelledby={`set-${s.label}`}>
+          <h2 id={`set-${s.label}`}>
+            {s.label} <span class="n">{s.items.length}</span>
+          </h2>
+          <ul class:list={['grid', { wide: s.items[0].w > s.items[0].h }]}>
+            {s.items.map((r) => (
+              <li>
+                <a href={r.src} data-popup={ordered.indexOf(r)} aria-haspopup="dialog">
+                  <img src={r.thumb} alt={`${nameOf(r.id, r.set!)}, ${s.label.toLowerCase()} poster`} width={r.w} height={r.h} loading="lazy" decoding="async" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </main>
+  <SiteFooter />
+  <Lightbox items={popups} label="Poster viewer" />
+</BaseLayout>
+
+<style>
+  .cs {
+    width: min(1440px, 100% - 2 * var(--gutter));
+    margin: 0 auto;
+    padding: 8rem 0 6rem;
+  }
+  .head {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(1rem, 2.5vw, 2.5rem);
+    margin-bottom: clamp(3rem, 7vw, 6rem);
+  }
+  .tag {
+    grid-column: 1 / -1;
+    margin: 0 0 1rem;
+    color: var(--mute);
+  }
+  h1 {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: clamp(48px, 9vw, 140px);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+  }
+  .dek {
+    grid-column: 1 / span 6;
+    margin: 1.5rem 0 0;
+    font-size: clamp(18px, 1.6vw, 24px);
+    line-height: 1.35;
+    max-width: 32em;
+  }
+  .set + .set {
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+  h2 {
+    margin: 0 0 1.25rem;
+    padding-top: 0.75rem;
+    border-top: 1.5px solid var(--ink);
+    font-size: inherit;
+    font-weight: 700;
+  }
+  .n {
+    color: var(--mute);
+    font-weight: 400;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: clamp(1rem, 2vw, 1.75rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .grid.wide {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  }
+  .grid a {
+    display: block;
+    transition: opacity 150ms ease-in-out;
+  }
+  .grid a:hover {
+    opacity: 0.85;
+  }
+  .grid img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  @media (max-width: 900px) {
+    .dek {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

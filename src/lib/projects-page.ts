@@ -14,10 +14,6 @@ type Media = 'video' | 'photo';
 type Point = { x: number; y: number };
 type Range = { min: number; max: number };
 
-const KEY_VIEW = 'projects:view2';
-const KEY_MEDIA = 'projects:media';
-const KEY_PAN = 'projects:pan2'; // world point at the middle of the screen + zoom
-const KEY_SEEN = 'projects:seen';
 
 /** Per-frame easing at 60 fps: higher follows the finger tighter. */
 const EASE_DRAG = 0.22;
@@ -33,10 +29,17 @@ const CLICK_SLOP = 6;
 const ZOOM_MIN = 0.75;
 const ZOOM_MAX = 3;
 const ZOOM_STEP = 1.3;
-/** On wider screens the panorama opens this much closer than fitting the whole world. */
+/** On wider screens the panorama opens this much closer than fitting the whole world (data-zoom overrides). */
 const DEFAULT_ZOOM = 1.6;
 
 export function initProjects(root: HTMLElement) {
+  // Each board (projects, playground) remembers its own view.
+  const k = root.dataset.key ?? 'projects';
+  const openZoom = Number(root.dataset.zoom) || DEFAULT_ZOOM;
+  const KEY_VIEW = `${k}:view2`;
+  const KEY_MEDIA = `${k}:media`;
+  const KEY_PAN = `${k}:pan2`; // world point at the middle of the screen + zoom
+  const KEY_SEEN = `${k}:seen`;
   const html = document.documentElement;
   const field = root.querySelector<HTMLElement>('.field')!;
   const cards = [...root.querySelectorAll<HTMLElement>('.card')];
@@ -413,7 +416,7 @@ export function initProjects(root: HTMLElement) {
       lenis?.stop();
       base = fitZoom();
       const saved = readPan();
-      targetZoom = clamp(base * (saved?.zoom ?? (innerWidth < 700 ? 1 : DEFAULT_ZOOM)), zoomRange());
+      targetZoom = clamp(base * (saved?.zoom ?? (innerWidth < 700 ? 1 : openZoom)), zoomRange());
       const center = saved ?? defaultCenter();
       jumpTo(offsetFor(center.x, center.y));
     } else {

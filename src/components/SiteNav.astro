@@ -7,7 +7,7 @@
  * at the right end (the projects page's view toggles).
  */
 interface Props {
-  current?: 'home' | 'projects';
+  current?: 'home' | 'projects' | 'playground';
   variant?: 'static' | 'overlay' | 'fixed';
   label?: string;
   class?: string;
@@ -18,6 +18,7 @@ const { current, variant = 'static', label = 'Main', class: extra, style } = Ast
 
 const links = [
   { href: '/projects', label: 'Projects', key: 'projects' },
+  { href: '/playground', label: 'Playground', key: 'playground' },
   { href: '/#about', label: 'About', key: 'about' },
   { href: '/cv/QasimAnwar_CV.pdf', label: 'CV', key: 'cv' },
   { href: '/#contact', label: 'Contact', key: 'contact' },

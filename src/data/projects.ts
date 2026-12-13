@@ -11,6 +11,7 @@ import veidiThumb from '../assets/projects/veidi/thumbnail.webp';
 import tinyThumb from '../assets/projects/tiny-trove/thumbnail.webp';
 import grandThumb from '../assets/projects/grandoku/thumbnail.webp';
 import dairaThumb from '../assets/projects/design-daira/thumbnail.webp';
+import csLoungeThumb from '../assets/projects/cs-lounge/thumbnail.webp';
 
 /**
  * 'case-study': a full write-up at /projects/<slug>.
@@ -23,6 +24,8 @@ export interface Project {
   kind: ProjectKind;
   /** Short name used as the caption. */
   title: string;
+  /** Small tag after the caption, e.g. 'Non-coding'. */
+  label?: string;
   /** Full case-study title. */
   name: string;
   summary: string;
@@ -34,7 +37,7 @@ export interface Project {
   live?: string;
   thumb: ImageMetadata;
   /** Looping thumbnail clip under /public. */
-  video: string;
+  video?: string;
   /** Middle of the thumbnail in the panorama, world px. */
   center: { x: number; y: number };
   /** Thumbnail width in the panorama, world px. */
@@ -113,5 +116,21 @@ export const projects: Project[] = [
     video: '/projects/veidi/thumbnail.mp4',
     center: { x: 920, y: 570 },
     panoWidth: 220,
+  },
+  {
+    slug: 'cs-lounge',
+    kind: 'project',
+    title: 'CS Lounge Redesign',
+    label: 'Non-coding',
+    name: 'CS Lounge Redesign: posters for the LUMS Computer Science Lounge',
+    summary:
+      'I designed 30+ posters of faculty and alumni for the LUMS Computer Science Lounge, commissioned by the department head, with a designer from an external firm. They remain on display.',
+    timeline: 'Spring 2024',
+    role: 'Poster designer',
+    discipline: 'Commissioned design work',
+    year: 2024,
+    thumb: csLoungeThumb,
+    center: { x: 220, y: 530 },
+    panoWidth: 190,
   },
 ];

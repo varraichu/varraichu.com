@@ -1,0 +1,43 @@
+---
+import PanoBoard, { type BoardItem } from '../../components/PanoBoard.astro';
+import Lightbox, { type LightboxItem } from '../../components/Lightbox.astro';
+import { items as play, layout, WORLD } from '../../data/playground';
+
+const items: BoardItem[] = play.map((p, i) => ({
+  key: p.id,
+  kind: p.kind,
+  caption: p.title,
+  href: p.video ?? p.src,
+  popup: i,
+  thumb: p.thumb,
+  w: p.w,
+  h: p.h,
+  video: p.loop,
+  poster: p.thumb,
+  ...layout[i],
+}));
+
+const popups: LightboxItem[] = play.map((p) => ({
+  src: p.src,
+  w: p.w,
+  h: p.h,
+  caption: p.title,
+  meta: p.group === 'Odds and ends' || p.title.startsWith(p.group) ? undefined : p.group,
+  video: p.video,
+  audio: p.audio,
+}));
+---
+
+<PanoBoard
+  title="Playground — Qasim Anwar"
+  description="Posters, illustrations and other things Qasim Anwar made for fun."
+  heading="Playground"
+  current="playground"
+  items={items}
+  world={WORLD}
+  storageKey="playground"
+  zoom={1}
+  cols={5}
+>
+  <Lightbox items={popups} label="Playground viewer" />
+</PanoBoard>

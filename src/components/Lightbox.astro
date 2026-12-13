@@ -1,0 +1,231 @@
+---
+/**
+ * A popup for images and videos. Any link with data-popup="<index>" opens
+ * item <index>; arrows (or ← →) step through, Esc / Close / the backdrop
+ * closes it. Without JS the link still opens the full image.
+ */
+export interface LightboxItem {
+  src: string;
+  w: number;
+  h: number;
+  caption: string;
+  meta?: string;
+  video?: string;
+  audio?: boolean;
+}
+
+interface Props {
+  items: LightboxItem[];
+  label?: string;
+}
+
+const { items, label = 'Image viewer' } = Astro.props;
+---
+
+<dialog class="lightbox" aria-label={label} data-items={JSON.stringify(items)}>
+  <div class="frame">
+    <figure>
+      <div class="slot"></div>
+      <figcaption>
+        <span class="cap"></span>
+        <span class="meta"></span>
+        <span class="count"></span>
+      </figcaption>
+    </figure>
+  </div>
+  <button class="nav prev" type="button" aria-label="Previous">←</button>
+  <button class="nav next" type="button" aria-label="Next">→</button>
+  <button class="close" type="button">Close</button>
+</dialog>
+
+<script>
+  import type { LightboxItem } from './Lightbox.astro';
+
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox');
+  if (dialog) {
+    const items: LightboxItem[] = JSON.parse(dialog.dataset.items ?? '[]');
+    const slot = dialog.querySelector<HTMLElement>('.slot')!;
+    const cap = dialog.querySelector<HTMLElement>('.cap')!;
+    const meta = dialog.querySelector<HTMLElement>('.meta')!;
+    const count = dialog.querySelector<HTMLElement>('.count')!;
+    let index = 0;
+    let opener: HTMLElement | null = null;
+
+    const show = (i: number) => {
+      index = (i + items.length) % items.length;
+      const it = items[index];
+      slot.replaceChildren();
+      slot.style.setProperty('--ar', `${it.w / it.h}`);
+      if (it.video) {
+        const v = document.createElement('video');
+        Object.assign(v, { src: it.video, poster: it.src, controls: true, autoplay: true, playsInline: true, loop: true, muted: !it.audio });
+        slot.append(v);
+      } else {
+        const img = document.createElement('img');
+        Object.assign(img, { src: it.src, alt: it.caption, width: it.w, height: it.h, decoding: 'async' });
+        slot.append(img);
+      }
+      cap.textContent = it.caption;
+      meta.textContent = it.meta ?? '';
+      count.textContent = `${index + 1} / ${items.length}`;
+      // Warm the neighbours so stepping is instant.
+      for (const n of [index + 1, index - 1]) {
+        const nb = items[(n + items.length) % items.length];
+        if (!nb.video) new Image().src = nb.src;
+      }
+    };
+
+    const open = (i: number, from: HTMLElement) => {
+      opener = from;
+      show(i);
+      document.documentElement.classList.add('lightbox-open');
+      dialog.showModal();
+    };
+    const close = () => dialog.close();
+
+    dialog.addEventListener('close', () => {
+      slot.querySelector('video')?.pause();
+      slot.replaceChildren();
+      document.documentElement.classList.remove('lightbox-open');
+      opener?.focus({ preventScroll: true });
+    });
+
+    // Bubble phase: a board's drag-swallowing click handler runs first.
+    document.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest<HTMLElement>('[data-popup]');
+      if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      open(Number(a.dataset.popup), a);
+    });
+
+    dialog.querySelector('.prev')!.addEventListener('click', () => show(index - 1));
+    dialog.querySelector('.next')!.addEventListener('click', () => show(index + 1));
+    dialog.querySelector('.close')!.addEventListener('click', close);
+    // A click on the dark backdrop (not the picture or the controls) closes.
+    dialog.addEventListener('click', (e) => {
+      const t = e.target as Element;
+      if (t === dialog || t.classList.contains('frame')) close();
+    });
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') show(index + 1);
+      else if (e.key === 'ArrowLeft') show(index - 1);
+    });
+  }
+</script>
+
+<style>
+  :global(html.lightbox-open) {
+    overflow: hidden;
+  }
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgb(14 13 11 / 0.96);
+    color: #f2f3f4;
+  }
+  .lightbox::backdrop {
+    background: transparent;
+  }
+  .lightbox[open] {
+    animation: fade 200ms ease-out;
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  .frame {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 4.5rem 4.5rem 3rem;
+  }
+  figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+    max-width: 100%;
+  }
+  .slot {
+    /* Largest box of the item's shape that fits the screen. */
+    width: min(calc(100vw - 9rem), calc((100svh - 9.5rem) * var(--ar, 1)));
+    aspect-ratio: var(--ar, 1);
+  }
+  .slot :global(img),
+  .slot :global(video) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  figcaption {
+    display: flex;
+    gap: 0.75em;
+    align-items: baseline;
+    width: 100%;
+    font-size: 15px;
+  }
+  .meta,
+  .count {
+    color: rgb(242 243 244 / 0.55);
+  }
+  .count {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+  }
+  button {
+    position: absolute;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: color 150ms ease-in-out;
+  }
+  button:hover {
+    color: var(--accent);
+  }
+  .close {
+    top: 1.25rem;
+    right: 1.25rem;
+    font-size: 16px;
+  }
+  .nav {
+    top: 50%;
+    translate: 0 -50%;
+    font-size: 28px;
+  }
+  .prev {
+    left: 1rem;
+  }
+  .next {
+    right: 1rem;
+  }
+  @media (max-width: 700px) {
+    .meta {
+      display: none;
+    }
+    .frame {
+      padding: 4rem 1rem 5rem;
+    }
+    .slot {
+      width: min(calc(100vw - 2rem), calc((100svh - 10rem) * var(--ar, 1)));
+    }
+    .nav {
+      top: auto;
+      bottom: 1rem;
+      translate: none;
+    }
+  }
+</style>

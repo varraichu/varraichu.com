@@ -1,23 +1,25 @@
 ---
 /**
  * A project without a case study: the title, a short summary, the facts,
- * links, then the hero clip and the demo video.
+ * links, the hero clip, a few short sections with their media, then the
+ * demo videos.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiteNav from './SiteNav.astro';
 import SiteFooter from './SiteFooter.astro';
 import { projects } from '../data/projects';
+import { shortPages } from '../data/short-pages';
 
 interface Props {
   slug: string;
-  /** Width / height of the hero clip and of the demo. */
+  /** Width / height of the hero clip. */
   heroAspect?: string;
-  demoAspect?: string;
 }
-const { slug, heroAspect = '16 / 9', demoAspect = '16 / 9' } = Astro.props;
+const { slug, heroAspect = '16 / 9' } = Astro.props;
 const p = projects.find((x) => x.slug === slug)!;
 const dir = `/projects/${p.slug}`;
 const tag = [p.label, p.timeline].filter(Boolean).join(' · ');
+const page = shortPages[slug];
 import Ne from './Ne.astro';
 ---
 
@@ -68,15 +70,63 @@ import Ne from './Ne.astro';
       <video src={`${dir}/hero.mp4`} poster={`${dir}/hero.webp`} autoplay muted loop playsinline aria-label={`${p.title}, a short loop`}></video>
     </figure>
 
+    {
+      page.sections.map((sec) => (
+        <section class="part">
+          <div class="text">
+            <h2>{sec.title}</h2>
+            {sec.body.map((t) => <p>{t}</p>)}
+          </div>
+          <div class="media">
+            {sec.media.map((m) => (
+              <figure class:list={['plate', { tall: m.h > m.w }]} style={`--ar:${m.w} / ${m.h}`}>
+                {m.video ? (
+                  <video data-src={`${dir}/${m.name}.mp4`} poster={`${dir}/${m.name}.webp`} muted loop playsinline preload="none" width={m.w} height={m.h} aria-label={m.alt} />
+                ) : (
+                  <img src={`${dir}/${m.name}.webp`} alt={m.alt} width={m.w} height={m.h} loading="lazy" decoding="async" />
+                )}
+                {m.caption && <figcaption>{m.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+
     <section class="demo" aria-labelledby="demo-h">
-      <h2 id="demo-h">Demo</h2>
-      <figure class="plate" style={`--ar:${demoAspect}`}>
-        <video src={`${dir}/demo.mp4`} poster={`${dir}/demo.webp`} controls playsinline preload="none" aria-label={`${p.title} demo video`}></video>
-      </figure>
+      <h2 id="demo-h">{page.demos.length > 1 ? 'Demos' : 'Demo'}</h2>
+      {page.demoNote && <p class="note">{page.demoNote}</p>}
+      <div class:list={['demos', { pair: page.demos.length > 1 }]}>
+        {
+          page.demos.map((d) => (
+            <figure class="plate" style={`--ar:${d.w} / ${d.h}`}>
+              <video src={`${dir}/${d.name}.mp4`} poster={`${dir}/${d.name}.webp`} controls playsinline preload="none" width={d.w} height={d.h} aria-label={d.alt} />
+              <figcaption>{d.label}</figcaption>
+            </figure>
+          ))
+        }
+      </div>
     </section>
   </main>
   <SiteFooter />
 </BaseLayout>
+
+<script>
+  // Section clips load and play only while they're on screen.
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        const v = e.target as HTMLVideoElement;
+        if (e.isIntersecting) {
+          if (!v.src) v.src = v.dataset.src!;
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) v.play().catch(() => {});
+        } else v.pause();
+      }
+    },
+    { rootMargin: '200px 0px' },
+  );
+  document.querySelectorAll<HTMLVideoElement>('video[data-src]').forEach((v) => io.observe(v));
+</script>
 
 <style>
   .brief {
@@ -164,12 +214,63 @@ import Ne from './Ne.astro';
   .plate {
     margin: 0;
   }
-  .plate video {
+  .plate video,
+  .plate img {
     display: block;
     width: 100%;
     height: auto;
     aspect-ratio: var(--ar, 16 / 9);
     background: #e4e5e7;
+  }
+  figcaption {
+    margin-top: 0.6rem;
+    color: var(--mute);
+    line-height: 1.35;
+  }
+
+  /* Sections: the text stays put while its media scrolls past. */
+  .part {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(1rem, 2.5vw, 2.5rem);
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+  .text {
+    grid-column: 1 / span 4;
+    align-self: start;
+    position: sticky;
+    top: 6rem;
+    padding-top: 0.75rem;
+    border-top: 1.5px solid var(--ink);
+  }
+  .text h2 {
+    margin: 0 0 0.9rem;
+    padding: 0;
+    border: 0;
+  }
+  .text p {
+    margin: 0 0 0.9em;
+    line-height: 1.45;
+    max-width: 34em;
+  }
+  .media {
+    grid-column: 6 / -1;
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .plate.tall {
+    width: min(100%, 360px);
+    justify-self: center;
+  }
+  .note {
+    margin: 0 0 1.25rem;
+    color: var(--mute);
+    line-height: 1.45;
+    max-width: 40em;
+  }
+  .demos {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
   }
   .demo {
     margin-top: clamp(3rem, 6vw, 5rem);
@@ -184,6 +285,14 @@ import Ne from './Ne.astro';
   @media (max-width: 900px) {
     .dek {
       grid-column: 1 / -1;
+    }
+    .text,
+    .media {
+      grid-column: 1 / -1;
+    }
+    .text {
+      position: static;
+      margin-bottom: 1.5rem;
     }
   }
   @media (max-width: 560px) {

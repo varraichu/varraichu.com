@@ -14,6 +14,7 @@ import dairaThumb from '../assets/projects/design-daira/thumbnail.webp';
 import csLoungeThumb from '../assets/projects/cs-lounge/thumbnail.webp';
 import introThumb from '../assets/projects/intro/thumbnail.webp';
 import kyaThumb from '../assets/projects/kya-khana-hai/thumbnail.webp';
+import singedThumb from '../assets/projects/singedin/thumbnail.webp';
 
 /**
  * 'case-study': a full write-up at /projects/<slug>.
@@ -41,6 +42,8 @@ export interface Project {
   /** Breaks a tie between projects made the same month: higher is newer. */
   madeOrder?: number;
   live?: string;
+  /** Public code, for projects without a live site. */
+  repo?: string;
   thumb: ImageMetadata;
   /** Looping thumbnail clip under /public. */
   video?: string;
@@ -145,6 +148,24 @@ export const projects: Project[] = [
     video: '/projects/veidi/thumbnail.mp4',
     center: { x: 960, y: 610 },
     panoWidth: 220,
+  },
+  {
+    slug: 'singedin',
+    kind: 'project',
+    title: 'SingedIn',
+    name: 'SingedIn: LinkedIn posts, rewritten with lyrics from your liked songs',
+    summary:
+      'A joke on AI-written LinkedIn posts. Paste your post and it comes back laced with chorus lines from your Spotify liked songs, each one tagged with its song. I designed and built it: a vector search over the lyrics and GPT to work them in.',
+    timeline: 'Dec 2025',
+    role: 'Designer and developer',
+    discipline: 'React, FastAPI, LangChain, ChromaDB, OpenAI',
+    year: 2025,
+    made: '2025-12',
+    repo: 'https://github.com/varraichu/SingedIn',
+    thumb: singedThumb,
+    video: '/projects/singedin/thumbnail.mp4',
+    center: { x: 620, y: 300 },
+    panoWidth: 200,
   },
   {
     slug: 'intro',

@@ -10,10 +10,11 @@ import { projects } from '../data/projects';
 
 interface Props {
   slug: string;
-  /** Width / height of the hero clip. */
+  /** Width / height of the hero clip and of the demo. */
   heroAspect?: string;
+  demoAspect?: string;
 }
-const { slug, heroAspect = '16 / 9' } = Astro.props;
+const { slug, heroAspect = '16 / 9', demoAspect = '16 / 9' } = Astro.props;
 const p = projects.find((x) => x.slug === slug)!;
 const dir = `/projects/${p.slug}`;
 const tag = [p.label, p.timeline].filter(Boolean).join(' · ');
@@ -42,13 +43,22 @@ import Ne from './Ne.astro';
         </div>
       </dl>
       {
-        p.live && (
+        (p.live || p.repo) && (
           <ul class="actions">
-            <li>
-              <a class="action primary" href={p.live} target="_blank" rel="noopener">
-                Visit the site <span aria-hidden="true"><Ne /></span>
-              </a>
-            </li>
+            {p.live && (
+              <li>
+                <a class="action primary" href={p.live} target="_blank" rel="noopener">
+                  Visit the site <span aria-hidden="true"><Ne /></span>
+                </a>
+              </li>
+            )}
+            {p.repo && (
+              <li>
+                <a class:list={['action', { primary: !p.live }]} href={p.repo} target="_blank" rel="noopener">
+                  View the code <span aria-hidden="true"><Ne /></span>
+                </a>
+              </li>
+            )}
           </ul>
         )
       }
@@ -60,7 +70,7 @@ import Ne from './Ne.astro';
 
     <section class="demo" aria-labelledby="demo-h">
       <h2 id="demo-h">Demo</h2>
-      <figure class="plate">
+      <figure class="plate" style={`--ar:${demoAspect}`}>
         <video src={`${dir}/demo.mp4`} poster={`${dir}/demo.webp`} controls playsinline preload="none" aria-label={`${p.title} demo video`}></video>
       </figure>
     </section>

@@ -1,6 +1,7 @@
 ---
 import 'lenis/dist/lenis.css';
 import { faviconDataUri } from '../lib/favicon';
+import Analytics from '@vercel/analytics/astro';
 
 interface Props {
   title?: string;
@@ -26,6 +27,7 @@ const {
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href={iconColor ? faviconDataUri(iconColor) : '/favicon.svg'} />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <Analytics />
   </head>
   <body>
     <slot />
